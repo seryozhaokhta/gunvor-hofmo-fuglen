@@ -54,6 +54,8 @@ export default {
 .gallery-app {
     text-align: center;
     padding: 2rem;
+    background-color: var(--color-background);
+    color: var(--color-text);
 }
 
 .gallery {

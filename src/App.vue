@@ -22,9 +22,22 @@ export default {
 </script>
 
 <style>
-body,
-html {
-  background-color: black;
+:root {
+  --color-background: #ffffff;
+  --color-text: #333333;
+  --color-header: #f8f9fa;
+}
+
+body.dark-theme {
+  --color-background: #121212;
+  --color-text: #f1f1f1;
+  --color-header: #333333;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-text);
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 #app {
@@ -32,8 +45,7 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-align: center;
-  color: #acacac;
+  color: var(--color-text);
   margin-top: 60px;
-
 }
 </style>

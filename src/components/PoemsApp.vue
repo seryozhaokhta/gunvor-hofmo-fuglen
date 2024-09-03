@@ -81,6 +81,7 @@ h1 {
     text-align: left;
     margin-top: 100px;
     margin-left: calc(100% * 3 / 13 - 5px);
+    color: var(--color-text);
 }
 
 .poem {
@@ -91,9 +92,11 @@ h1 {
     flex-direction: column;
     align-items: flex-start;
     margin-left: calc(100% * 3 / 13);
+    color: var(--color-text);
 }
 
 .indicator-container {
+    color: var(--color-text);
     width: 50px;
     height: 55px;
     display: flex;
@@ -103,7 +106,8 @@ h1 {
     background-color: transparent;
     border: none;
     position: fixed;
-    top: 0;
+    top: 35px;
+    transform: translateY(-50%);
     left: 100px;
     z-index: 1000;
     margin-bottom: 1rem;
@@ -114,7 +118,7 @@ h1 {
     margin-right: 20px;
     width: 3px;
     height: 42px;
-    background-color: white;
+    background-color: var(--color-text);
     transition: all 0.5s ease;
 }
 
@@ -124,7 +128,7 @@ h1 {
     position: absolute;
     width: 2px;
     height: 50%;
-    background-color: rgb(0, 0, 0);
+    background-color: var(--color-text);
     transition: all 0.5s ease;
 }
 

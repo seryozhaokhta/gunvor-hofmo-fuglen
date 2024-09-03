@@ -23,15 +23,21 @@
             <button @click="setLocale('no')" :class="{ 'active': currentLanguage === 'no' }">NO</button>
             <button @click="setLocale('ru')" :class="{ 'active': currentLanguage === 'ru' }">RU</button>
         </div>
+        <!-- Подключаем компонент переключателя темы -->
+        <ThemeSwitcher />
     </header>
 </template>
 
 <script>
 import { ref, onMounted, onUnmounted } from "vue";
 import { useI18n } from 'vue-i18n';
+import ThemeSwitcher from './ThemeSwitcher.vue';
 
 export default {
     name: 'HeaderApp',
+    components: {
+        ThemeSwitcher
+    },
     setup() {
         const { locale } = useI18n();
 
@@ -87,20 +93,20 @@ export default {
     align-items: center;
     justify-content: space-between;
     padding: 1rem;
-    background-color: #f8f9fa;
+    background-color: var(--color-header);
     z-index: 1000;
 }
 
 .home-link {
     margin-right: auto;
     text-decoration: none;
-    color: inherit;
+    color: var(--color-text);
     transition: color 0.3s ease, text-decoration 0.3s ease;
 }
 
 .nav-link {
     text-decoration: none;
-    color: inherit;
+    color: var(--color-text);
     transition: color 0.3s ease, text-decoration 0.3s ease;
 }
 
@@ -124,7 +130,7 @@ export default {
 .burger-menu span {
     width: 25px;
     height: 3px;
-    background-color: black;
+    background-color: var(--color-text);
     display: block;
     margin-bottom: 5px;
     transition: all 0.5s ease;
@@ -150,8 +156,8 @@ export default {
 
 .language-switcher button,
 .language-switcher-mobile button {
-    background-color: lightgray;
-    color: black;
+    background-color: var(--color-header);
+    color: var(--color-text);
     border: none;
     border-radius: 4px;
     padding: 5px 10px;
@@ -189,7 +195,7 @@ export default {
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        background-color: #f8f9fa;
+        background-color: var(--color-header);
         transition: top 0.3s ease-in-out;
     }
 
@@ -214,3 +220,4 @@ export default {
     }
 }
 </style>
+

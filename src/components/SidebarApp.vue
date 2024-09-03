@@ -38,7 +38,8 @@ export default {
     top: 0;
     height: 100%;
     width: 300px;
-    background-color: #fff;
+    background-color: var(--color-background);
+    color: var(--color-text);
     box-shadow: 2px 0 5px rgba(0, 0, 0, 0.5);
     transform: translateX(-100%);
     transition: transform 0.3s ease;
@@ -59,6 +60,7 @@ li {
     cursor: pointer;
     padding: 0.5rem 0;
     text-align: left;
+    color: var(--color-text);
 }
 
 li:hover {
@@ -68,5 +70,9 @@ li:hover {
 button {
     display: block;
     margin-bottom: 1rem;
+    background-color: var(--color-header);
+    color: var(--color-text);
+    border: none;
+    cursor: pointer;
 }
 </style>
