@@ -40,7 +40,10 @@ const isHome = computed(() => route.name?.startsWith('home'));
   border-bottom: 1px solid var(--hair);
 }
 /* на обложке шапка лежит поверх картинки и не прилипает */
-.bar.over .links a, .bar.over .lang { color: var(--text); }
+/* поверх птицы — режим «разница»: на бумаге текст тёмный, на тёмном крыле светлеет */
+.bar.over { mix-blend-mode: difference; color: #fff; }
+.bar.over .links a, .bar.over .lang, .bar.over .lang a { color: #fff; }
+.bar.over .lang a:not(.on) { opacity: .55; }
 .bar.over { position: absolute; left: 0; right: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; border-color: transparent; }
 a { text-decoration: none; }
 .brand { grid-column: 1 / 5; font-weight: 500; }

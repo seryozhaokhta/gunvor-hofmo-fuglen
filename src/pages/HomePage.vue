@@ -62,8 +62,11 @@ useHead({ title: '' });
   column-gap: var(--gutter);
   padding: 0 var(--gutter) max(calc(var(--gutter) * .6), env(safe-area-inset-bottom));
   pointer-events: none;
+  /* текст обложки читается и на бумаге, и на тёмном крыле */
+  mix-blend-mode: difference;
+  color: #fff;
 }
-.cover-grid .meta { color: var(--text); margin: 0 0 .9rem; grid-row: 2; align-self: end; }
+.cover-grid .meta { color: #fff; margin: 0 0 .9rem; grid-row: 2; align-self: end; }
 .c-year { grid-column: 1 / 4; }
 .c-pub { grid-column: 7 / 11; max-width: 20rem; }
 .c-down { grid-column: 11 / 13; justify-self: end; pointer-events: auto; text-decoration: none; }
