@@ -15,7 +15,9 @@ const props = defineProps({
 const box = ref(null);
 const canvas = ref(null);
 const live = ref(false);
-let fx = null, io = null, onScroll = null, onVis = null;
+// без WebGL (видеокарта отключена или Chrome выключил его после сбоя) атлас крутим покадрово
+const flip = ref(-1);
+let fx = null, io = null, onScroll = null, onVis = null, timer = 0;
 
 function paper() {
   const c = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || '#dedede';
@@ -29,9 +31,16 @@ onMounted(() => {
   img.src = props.src;
   img.onload = () => {
     if (!canvas.value) return;
-    try { const [cols, rows, count] = props.frames;
+    // ?nogl в адресе — проверить запасной режим без WebGL
+    if (!location.search.includes('nogl')) try { const [cols, rows, count] = props.frames;
     fx = createFog(canvas.value, img, { mode: props.mode, fit: props.fit, bg: paper(), reduced, cols, rows, count }); } catch (e) { console.warn(e); fx = null; }
-    if (!fx) return;
+    if (!fx) {
+      if (props.frames[2] > 1 && !reduced) {
+        flip.value = 0;
+        timer = setInterval(() => { flip.value = (flip.value + 1) % props.frames[2]; }, 140);
+      } else if (props.frames[2] > 1) flip.value = 0;
+      return;
+    }
     live.value = true;
     io = new IntersectionObserver(([en]) => {
       fx.show(en.intersectionRatio > 0.3);
@@ -54,6 +63,7 @@ onBeforeUnmount(() => {
   if (onScroll) window.removeEventListener('scroll', onScroll);
   if (onVis) document.removeEventListener('visibilitychange', onVis);
   fx?.destroy();
+  clearInterval(timer);
 });
 </script>
 
@@ -61,6 +71,11 @@ onBeforeUnmount(() => {
   <figure ref="box" class="fog">
     <!-- у атласа кадров заглушки нет: целиком он показал бы всю раскадровку -->
     <img v-if="frames[2] === 1" :src="src" :alt="alt" :class="[fit, { hide: live }]" />
+    <div v-if="flip >= 0" class="flip" :style="{
+      backgroundImage: `url(${src})`,
+      backgroundSize: `${frames[0] * 100}% ${frames[1] * 100}%`,
+      backgroundPosition: `${(flip % frames[0]) / (frames[0] - 1) * 100}% ${Math.floor(flip / frames[0]) / Math.max(1, frames[1] - 1) * 100}%`,
+    }"></div>
     <canvas ref="canvas" aria-hidden="true" :class="{ show: live }"></canvas>
     <figcaption v-if="$slots.default"><slot /></figcaption>
   </figure>
@@ -74,6 +89,16 @@ img.contain { object-fit: contain; filter: grayscale(1); mix-blend-mode: multipl
 img.hide { opacity: 0; }
 canvas { opacity: 0; transition: opacity 1.2s; touch-action: pan-y; cursor: crosshair; }
 canvas.show { opacity: 1; }
+.fog { overflow: hidden; }
+/* запасной квадрат с кадрами: крупно, как в шейдере, с лёгким туманом */
+.flip {
+  position: absolute; left: 44%; top: 50%;
+  width: max(150vw, 150svh); aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  filter: blur(3px) contrast(1.05);
+  mix-blend-mode: multiply;
+}
+@media (max-aspect-ratio: 1/1) { .flip { width: 160vw; } }
 figcaption {
   position: absolute; left: 0; top: calc(100% + .5rem);
   font-size: var(--fs-s); color: var(--muted);
