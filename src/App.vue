@@ -1,51 +1,32 @@
-   <!-- src/App.vue -->
+<script setup>
+import { computed } from 'vue';
+import { useRoute } from 'vue-router';
+import { useHead } from '@unhead/vue';
+import SiteHeader from './components/SiteHeader.vue';
+import { ui } from './data/ui.js';
 
-<template>
-  <div id="app">
-    <HeaderApp />
-    <router-view></router-view>
-    <FooterApp />
-  </div>
-</template>
+const route = useRoute();
+const lang = computed(() => route.meta.lang || 'ru');
+const t = computed(() => ui[lang.value]);
 
-<script>
-import HeaderApp from './components/HeaderApp.vue';
-import FooterApp from './components/FooterApp.vue';
-
-export default {
-  name: 'App',
-  components: {
-    HeaderApp,
-    FooterApp
-  }
-}
+useHead({
+  htmlAttrs: { lang: computed(() => t.value.htmlLang) },
+  titleTemplate: (title) => (title ? `${title} — ${t.value.siteTitle}` : t.value.siteTitle),
+});
 </script>
 
+<template>
+  <a class="skip" href="#main">{{ t.skip }}</a>
+  <SiteHeader :lang="lang" />
+  <main id="main">
+    <RouterView />
+  </main>
+</template>
+
 <style>
-:root {
-  --color-background: #ffffff;
-  --color-text: #333333;
-  --color-header: #f8f9fa;
+.skip {
+  position: absolute; left: .5rem; top: -3rem; z-index: 100;
+  background: var(--text); color: var(--bg); padding: .4rem .8rem;
 }
-
-body.dark-theme {
-  --color-background: #121212;
-  --color-text: #f1f1f1;
-  --color-header: #333333;
-}
-
-body {
-  background-color: var(--color-background);
-  color: var(--color-text);
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-#app {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-align: center;
-  color: var(--color-text);
-  margin-top: 60px;
-}
+.skip:focus { top: .5rem; }
 </style>

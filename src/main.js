@@ -1,26 +1,17 @@
-// src/main.js
+import { ViteSSG } from 'vite-ssg';
+import App from './App.vue';
+import { routes } from './routes.js';
+// латиница и æøå — Schibsted Grotesk (Bakken & Bæck, Осло); кириллицы в нём нет,
+// её подхватывает Onest — близкий по пропорциям гротеск
+import '@fontsource-variable/schibsted-grotesk/wght.css';
+import '@fontsource-variable/onest/wght.css';
+import './styles/base.css';
 
-import { createApp } from "vue";
-import App from "./App.vue";
-import router from "./router";
-import { createI18n } from "vue-i18n";
-import poemsEn from "./i18n/poems_en.json";
-import poemsNo from "./i18n/poems_no.json";
-import poemsRu from "./i18n/poems_ru.json";
-
-const messages = {
-  en: poemsEn,
-  no: poemsNo,
-  ru: poemsRu,
-};
-
-const i18n = createI18n({
-  legacy: false,
-  locale: "en",
-  messages,
+export const createApp = ViteSSG(App, {
+  routes,
+  scrollBehavior(to, from, saved) {
+    if (saved) return saved;
+    if (to.hash) return { el: to.hash, top: 0, behavior: from.path === to.path ? 'smooth' : 'auto' };
+    return { top: 0 };
+  },
 });
-
-const app = createApp(App);
-app.use(router);
-app.use(i18n);
-app.mount("#app");

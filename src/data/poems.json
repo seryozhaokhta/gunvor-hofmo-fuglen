@@ -1,0 +1,833 @@
+[
+ {
+  "id": 1,
+  "no": {
+   "title": "Jeg ser ikke stjernene",
+   "text": [
+    "Jeg ser ikke stjernene",
+    "men fornemmer avstanden",
+    "Jeg går ikke på veiene lenger",
+    "jeg går gjennom århundrene",
+    "der katedralene reiser seg",
+    "med en visjon av Gud",
+    "krystet ut av mørket, en",
+    "fødsel stanset opp for",
+    "noen årtusener",
+    "til alt av ånd brister"
+   ]
+  },
+  "ru": {
+   "title": "Я не вижу звёзд",
+   "text": [
+    "Я не вижу звёзд,",
+    "но чувствую дистанцию,",
+    "Я больше не хожу по дорогам,",
+    "Я иду сквозь века,",
+    "где соборы возвышаются",
+    "с видением Бога,",
+    "выкристаллизованным из тьмы,",
+    "рождение приостановлено на",
+    "несколько тысячелетий",
+    "пока весь дух не рассыпется"
+   ]
+  }
+ },
+ {
+  "id": 2,
+  "no": {
+   "title": "Det er",
+   "text": [
+    "Det er som om trærne",
+    "puster for deg",
+    "at du er i det åndedrag",
+    "som lever i nattlige skoger, i plenene",
+    "utenfor drabantbyene",
+    "Ja, dette åndedrag av dyp",
+    "som puster gjennom årtusener",
+    "gjennom skjulte år",
+    "mens du faller som et blad",
+    "fra den jordiske høst",
+    "til tankens evige forvandling"
+   ]
+  },
+  "ru": {
+   "title": "Это есть",
+   "text": [
+    "Это как будто деревья",
+    "дышат за тебя,",
+    "что ты в этом дыхании,",
+    "живущем в ночных лесах, на полянах",
+    "за городскими окраинами,",
+    "Да, это дыхание глубины,",
+    "что дышит сквозь тысячелетия",
+    "сквозь скрытые годы",
+    "пока ты падаешь как лист",
+    "с земной осени",
+    "в вечное преображение мысли"
+   ]
+  }
+ },
+ {
+  "id": 3,
+  "no": {
+   "title": "Fuglen",
+   "text": [
+    "Du tror den har rede",
+    "hos deg, fuglen",
+    "I ditt blod skygger",
+    "alt Natten over den",
+    "",
+    "men plutselig står den",
+    "på klippen ut mot havet",
+    "overstrømmet av sol",
+    "og frihetens havsråe kulde"
+   ]
+  },
+  "ru": {
+   "title": "Птица",
+   "text": [
+    "Ты думаешь, у неё есть гнездо",
+    "у тебя, птица,",
+    "В твоей крови тени",
+    "всё Ночь над этим",
+    "",
+    "но вдруг она стоит",
+    "на утёсе перед морем,",
+    "залитая солнцем",
+    "и сырой холод свободы"
+   ]
+  }
+ },
+ {
+  "id": 4,
+  "no": {
+   "title": "Som en visjon",
+   "text": [
+    "Som en visjon av",
+    "H.C. Andersens Moderen",
+    "står to bjerker i høstregnet",
+    "Den ene har Gud",
+    "rørt for tidlig ved",
+    "Naken har den forlatt",
+    "sine muligheter",
+    "Men den andre lever",
+    "kryster sine blader",
+    "tett inntil seg",
+    "som om de var barn.",
+    "",
+    "Svøper seg inn i horisontene,",
+    "en gud som deler ut",
+    "inngangsbilletter",
+    "til håpets levende land."
+   ]
+  },
+  "ru": {
+   "title": "Как видение",
+   "text": [
+    "Как видение",
+    "Матери Г.Х. Андерсена,",
+    "две берёзы стоят в осеннем дожде,",
+    "Одну коснулся Бог",
+    "слишком рано,",
+    "Голая она отказалась",
+    "от своих возможностей,",
+    "Но другая живёт,",
+    "обнимает свои листья",
+    "как детей.",
+    "",
+    "Окутывая себя горизонтами,",
+    "бог, который раздаёт",
+    "билеты",
+    "в живую страну надежды."
+   ]
+  }
+ },
+ {
+  "id": 5,
+  "no": {
+   "title": "Det er ikke",
+   "text": [
+    "Det er ikke de døde",
+    "men stillheten deres i meg",
+    "det er ikke menneskeord",
+    "men lengselen i dem",
+    "",
+    "som følger meg overalt",
+    "Vinden løper foran meg",
+    "og får trærne til å stanse",
+    "og snakker med meg om lyset",
+    "som stadig blir sterkere",
+    "",
+    "at natten lik en hest",
+    "står bortenfor horisontene",
+    "og gumler havre av livets",
+    "hemmeligheter."
+   ]
+  },
+  "ru": {
+   "title": "Это не",
+   "text": [
+    "Это не мертвые,",
+    "но их тишина во мне,",
+    "это не человеческие слова,",
+    "но тоска в них,",
+    "",
+    "что следует за мной везде,",
+    "Ветер бежит впереди меня",
+    "и заставляет деревья остановиться,",
+    "и говорит со мной о свете,",
+    "который всё сильнее становится,",
+    "",
+    "что ночь как конь",
+    "стоит за горизонтами,",
+    "и пережёвывает овёс жизненных",
+    "тайн."
+   ]
+  }
+ },
+ {
+  "id": 6,
+  "no": {
+   "title": "Grundtvig",
+   "text": [
+    "Havet bærer ham.",
+    "Strømmene driver ham",
+    "utover og utover mens",
+    "ekkoet av undersjøisk liv",
+    "svever i hans blikk",
+    "får tungen til å tale",
+    "ord av vindstille",
+    "ord av storm-",
+    "",
+    "Og tidlig i livet",
+    "når musikken ham",
+    "men det er han som",
+    "spiller på instrumenter",
+    "av norrøne myter og bibelens evangelium",
+    "",
+    "Han tømrer et hus av glede",
+    "der Norden snekrer møblene",
+    "og Gud er gjest!"
+   ]
+  },
+  "ru": {
+   "title": "Грундтвиг",
+   "text": [
+    "Море несёт его.",
+    "Течения уводят его",
+    "всё дальше и дальше, пока",
+    "эхо подводного мира",
+    "не зависает в его взгляде,",
+    "заставляя его язык говорить",
+    "слова спокойствия,",
+    "слова шторма,",
+    "",
+    "И рано в жизни,",
+    "когда музыка достигла его,",
+    "но это он",
+    "играл на инструментах",
+    "нордических мифов и евангелия библии,",
+    "",
+    "Он строит дом радости,",
+    "где Север делает мебель,",
+    "а Бог — гость!"
+   ]
+  }
+ },
+ {
+  "id": 7,
+  "no": {
+   "title": "Historien",
+   "text": [
+    "Barnet kaster",
+    "pleddet",
+    "av seg",
+    "vil ikke sove men sovner likevel",
+    "",
+    "Og barnet sover århundrer",
+    "igjennom",
+    "inntil et lys vekker",
+    "inntil en sol roper, kom",
+    "ut av ditt hus, menneske",
+    "for nå er ragnarok over!",
+    "Gudene i sin hall",
+    "venter det nye menneske."
+   ]
+  },
+  "ru": {
+   "title": "История",
+   "text": [
+    "Ребёнок сбрасывает",
+    "одеяло",
+    "с себя,",
+    "не хочет спать, но всё равно засыпает,",
+    "",
+    "И ребёнок спит столетиями,",
+    "пока не разбудит его свет,",
+    "пока не окликнет солнце, вставай,",
+    "из своего дома, человек,",
+    "ведь Рагнарёк закончен!",
+    "Боги в своём зале",
+    "ждут нового человека."
+   ]
+  }
+ },
+ {
+  "id": 8,
+  "no": {
+   "title": "Hva venter vi",
+   "text": [
+    "Hva venter vi egentlig?",
+    "Natt følger på natt",
+    "og dagen gjenlyder av ekko",
+    "fra dem",
+    "Stiene og gatene gjenkjenner",
+    "noe hele tiden",
+    "en drøm våkner til liv",
+    "i novembers bleke gress",
+    "Og i skogene hopper ekornet",
+    "fra tre til tre:",
+    "skygger over lyset",
+    "med Nattens hemmeligheter",
+    "Rev og røyskatt biter i",
+    "novembers kulde",
+    "så dagen forvandles til",
+    "mørkets vilt"
+   ]
+  },
+  "ru": {
+   "title": "Чего мы ждём",
+   "text": [
+    "Чего мы на самом деле ждём?",
+    "Ночь следует за ночью,",
+    "и день отзвучивает эхом",
+    "от них,",
+    "Дорожки и улицы всё время узнают",
+    "что-то новое,",
+    "мечта просыпается к жизни",
+    "на бледной траве ноября,",
+    "И в лесах белка",
+    "перепрыгивает с дерева на дерево:",
+    "затмевая свет",
+    "тайнами Ночи,",
+    "Лиса и хорёк кусают",
+    "в ноябрьские холода,",
+    "и день превращается в",
+    "дикую темноту"
+   ]
+  }
+ },
+ {
+  "id": 9,
+  "no": {
+   "title": "Alt har veket",
+   "text": [
+    "Alt har veket fra rommet",
+    "og fyller det igjen",
+    "i en dobbelt viten",
+    "om altets hemmeligheter",
+    "Med en ny tunge",
+    "snakker veggene",
+    "med en ny stemme",
+    "skaper stillheten",
+    "månens språk",
+    "Det skinner så",
+    "uendelig ensomt gjennom",
+    "ruten",
+    "",
+    "Og gjennom alt visjonen",
+    "av slektledd",
+    "som forvitrer i din stumhet",
+    "den som søker tilbake",
+    "gjennom skyggene."
+   ]
+  },
+  "ru": {
+   "title": "Всё ушло",
+   "text": [
+    "Всё ушло из комнаты",
+    "и вновь её наполняет,",
+    "в двойном знании",
+    "о тайнах всего сущего,",
+    "С новым языком",
+    "говорят стены,",
+    "с новым голосом",
+    "создаёт тишина,",
+    "язык луны,",
+    "Он светит так",
+    "бесконечно одиноко сквозь",
+    "окно,",
+    "",
+    "И сквозь всё видение",
+    "поколений,",
+    "которые рассыпаются в твоей тишине,",
+    "те, что стремятся назад",
+    "сквозь тени."
+   ]
+  }
+ },
+ {
+  "id": 10,
+  "no": {
+   "title": "Og hans ord",
+   "text": [
+    "Og Hans ord fyller",
+    "meg ikke",
+    "Og Hans røst er gått",
+    "over i stumhet",
+    "hvis ekko lyder",
+    "i Sorgens fjell",
+    "Men alt det nakne",
+    "er forgården",
+    "til Paradisets hage."
+   ]
+  },
+  "ru": {
+   "title": "И Его слова",
+   "text": [
+    "И Его слова не наполняют",
+    "меня,",
+    "И Его голос ушёл",
+    "в тишину,",
+    "чьё эхо звучит",
+    "в Горах Печали,",
+    "Но всё, что обнажено,",
+    "есть вестибюль",
+    "к Саду Рая."
+   ]
+  }
+ },
+ {
+  "id": 11,
+  "no": {
+   "title": "En Jobs fortvilelse",
+   "text": [
+    "En Jobs fortvilelse",
+    "fyller Verden",
+    "som gjemte seg",
+    "men nå er tydelig",
+    "Den forstørrer",
+    "sine bilder",
+    "av flyktningens",
+    "bitre sorg",
+    "i nakne hotellrom,",
+    "av døde og døende",
+    "i sønderskutte gater",
+    "av barn, radmagre",
+    "som gjerdestaur",
+    "omkring sultens rike",
+    "der ingen kyr beiter",
+    "og gresset er avgnaget",
+    "og brunt.",
+    "",
+    "Men hvem er fotografen?"
+   ]
+  },
+  "ru": {
+   "title": "Отчаяние Иова",
+   "text": [
+    "Отчаяние Иова наполняет Мир,",
+    "раньше скрытое,",
+    "но теперь явное,",
+    "Оно увеличивает",
+    "свои изображения",
+    "горькой печали беженцев",
+    "в голых номерах отелей,",
+    "умирающих и мёртвых",
+    "на разбомбленных улицах,",
+    "измождённых детей,",
+    "тонких как столбы забора,",
+    "в царстве голода,",
+    "где нет коров",
+    "и трава съедена",
+    "и высохла.",
+    "",
+    "Но кто фотограф?"
+   ]
+  }
+ },
+ {
+  "id": 12,
+  "no": {
+   "title": "Sørland",
+   "text": [
+    "Ennå kjenner jeg solen",
+    "som et brennglass",
+    "mot klippen",
+    "Min hud puster",
+    "av het sten",
+    "og min kropp vugger",
+    "i dypt hav uten vannets kjølighet",
+    "",
+    "og jeg ser min katt",
+    "krype på buken",
+    "gjennom lyngen",
+    "etter et innbilt",
+    "bytte"
+   ]
+  },
+  "ru": {
+   "title": "Сёрланн",
+   "text": [
+    "Я всё ещё чувствую солнце,",
+    "как увеличительное стекло,",
+    "на скале,",
+    "Моя кожа дышит",
+    "горячим камнем,",
+    "и моё тело качается",
+    "в глубоком море без прохлады воды,",
+    "",
+    "и я вижу, как моя кошка",
+    "ползёт на животе",
+    "через вереск",
+    "за воображаемой",
+    "добычей"
+   ]
+  }
+ },
+ {
+  "id": 13,
+  "no": {
+   "title": "Desember",
+   "text": [
+    "I vinterens hus er det",
+    "mange rom",
+    "og rommet for desember",
+    "er bebodd av Gud og Djevel",
+    "av Fødsel og Død",
+    "Og Døden puster vinterens",
+    "isnende vinder",
+    "rundt i rommet",
+    "så lyset blafrer i stallen",
+    "men slukner ikke",
+    "",
+    "Det slukner ikke, men lever",
+    "midt i det bitreste mørket"
+   ]
+  },
+  "ru": {
+   "title": "Декабрь",
+   "text": [
+    "В доме зимы много комнат,",
+    "и комната для декабря",
+    "обитаема Богом и Дьяволом,",
+    "Рождением и Смертью,",
+    "И Смерть дышит зимними",
+    "леденящими ветрами",
+    "вокруг комнаты,",
+    "так что свет мерцает в стойле",
+    "но не гаснет,",
+    "",
+    "Он не гаснет, но живёт",
+    "среди самой горькой тьмы"
+   ]
+  }
+ },
+ {
+  "id": 14,
+  "no": {
+   "title": "Vektersang",
+   "text": [
+    "Og i natten høres ekko",
+    "av vektersang",
+    "som roper timenes gang",
+    "med høy røst",
+    "Og fra århundrene",
+    "strømmer et lykteskinn",
+    "over de søvnløse",
+    "mennesker",
+    "som kjenner regn og vind",
+    "slå mot ruten.",
+    "",
+    "Som kjenner at også",
+    "hjertet er en lykt",
+    "tent av ro og tillit",
+    "For noen har tatt natten",
+    "i sin hånd",
+    "og går de ukjente stier",
+    "til huset av lys og ånd!"
+   ]
+  },
+  "ru": {
+   "title": "Песнь ночного стража",
+   "text": [
+    "И ночью слышно эхо",
+    "песни ночного стража,",
+    "который объявляет время",
+    "громким голосом,",
+    "И из веков",
+    "свет фонаря льётся",
+    "на бессонных",
+    "людей,",
+    "ощущающих дождь и ветер,",
+    "бьющие в окно.",
+    "",
+    "Ощущающих, что и",
+    "сердце — фонарь,",
+    "зажжённый спокойствием и доверием,",
+    "Ведь кто-то взял ночь",
+    "в свои руки,",
+    "и идёт неизвестными тропами",
+    "к дому света и духа!"
+   ]
+  }
+ },
+ {
+  "id": 15,
+  "no": {
+   "title": "Og mønstrene",
+   "text": [
+    "Og mønstrene i alt",
+    "sitter oss til slutt",
+    "langt opp i halsen!",
+    "Hvem tegner dem",
+    "og hvem deler ut kopiene?",
+    "",
+    "Men barnet kan ikke lese:",
+    "Det ser bare rare tegn.",
+    "",
+    "Som barnet skulle vi være",
+    "tillitsfullt se på",
+    "menneskene",
+    "som gransker mønsteret",
+    "og ikke vite",
+    "hva de voksne ser"
+   ]
+  },
+  "ru": {
+   "title": "И узоры",
+   "text": [
+    "И узоры во всём",
+    "в итоге застревают",
+    "у нас в горле!",
+    "Кто их рисует,",
+    "и кто раздаёт копии?",
+    "",
+    "Но ребёнок не умеет читать:",
+    "Он видит только странные знаки.",
+    "",
+    "Как ребёнок, мы должны",
+    "доверчиво смотреть на",
+    "людей,",
+    "которые разглядывают узор",
+    "и не знать,",
+    "что видят взрослые"
+   ]
+  }
+ },
+ {
+  "id": 16,
+  "no": {
+   "title": "Det er rom",
+   "text": [
+    "Det er rom",
+    "der alt finnes",
+    "og de fattige vet det",
+    "En lengsel er i dem:",
+    "at det nakne skal forvandles",
+    "til universets blomstrende have",
+    "at Gud fra den store fødsel",
+    "skal puste ord over",
+    "Verden hinsides alle språk!"
+   ]
+  },
+  "ru": {
+   "title": "Есть комнаты",
+   "text": [
+    "Есть комнаты,",
+    "где всё существует,",
+    "и бедные это знают,",
+    "В них живет желание:",
+    "чтобы обнажённое преобразилось",
+    "в цветущий сад вселенной,",
+    "чтобы Бог с великого рождения",
+    "дунул слова над",
+    "Миром за пределами всех языков!"
+   ]
+  }
+ },
+ {
+  "id": 17,
+  "no": {
+   "title": "Og enda",
+   "text": [
+    "Og enda vil du holde det fast",
+    "det som engang Gud så gjennom deg:",
+    "løkkene under stjernelys",
+    "gatene med ensomhetens stillhet",
+    "ut av vinduene i de lave trehusene",
+    "",
+    "og de støvete landeveiene,",
+    "evig forbi landhandleren og posthuset",
+    "i sommerferien.",
+    "",
+    "Hvor solen luktet støv",
+    "og kroppen som en oter",
+    "kløvde vannet",
+    "en tilstand av Nirvana,",
+    "kampen opphørt."
+   ]
+  },
+  "ru": {
+   "title": "И всё же",
+   "text": [
+    "И всё же ты держишь это крепко,",
+    "то, что когда-то видел Бог через тебя:",
+    "петли под звёздным светом,",
+    "улицы с тишиной одиночества",
+    "из окон низких домов,",
+    "",
+    "и пыльные дороги страны,",
+    "вечно мимо продавца и почты",
+    "в летние каникулы,",
+    "",
+    "Где солнце пахло пылью,",
+    "и тело как выдра",
+    "рассекало воду,",
+    "состояние Нирваны,",
+    "борьба прекратилась."
+   ]
+  }
+ },
+ {
+  "id": 18,
+  "no": {
+   "title": "Hvem roper",
+   "text": [
+    "Hvem roper, ja, hvilken røst",
+    "klinger fra furuens krone",
+    "mumler i stenen innved skogholtet?",
+    "Vinterens våthet gjør lyden naken",
+    "som i byer med kirketårn",
+    "i stillheten før klokkene",
+    "begynner å kime",
+    "",
+    "Alt som løses opp i Verdens",
+    "dype bevissthet..."
+   ]
+  },
+  "ru": {
+   "title": "Кто кричит",
+   "text": [
+    "Кто кричит, да, чей голос",
+    "звучит из вершины сосны,",
+    "бормочет в камне у рощи?",
+    "Зимняя влажность делает звук голым,",
+    "как в городах с церковными башнями,",
+    "в тишине перед тем, как",
+    "начнут звонить колокола,",
+    "",
+    "Всё, что растворяется в",
+    "глубоком сознании Мира..."
+   ]
+  }
+ },
+ {
+  "id": 19,
+  "no": {
+   "title": "Hvem",
+   "text": [
+    "Hvem skal disse plener",
+    "og skoger",
+    "omslutte etter deg?",
+    "Vil lysets store bølge",
+    "også gå over dem",
+    "",
+    "den som gjør havet gjennomsiktig",
+    "så du kjenner igjen",
+    "de sunkne båtene:",
+    "dine mange liv!",
+    "Overlatte til en naken",
+    "viten om hemmelige verdener",
+    "sender de rop",
+    "gjennom krabber",
+    "og fisk",
+    "solidariske med din",
+    "første fødsel."
+   ]
+  },
+  "ru": {
+   "title": "Кто",
+   "text": [
+    "Кто будет обнимать эти лужайки",
+    "и леса",
+    "после тебя?",
+    "Будет ли великая волна света",
+    "также проходить над ними,",
+    "",
+    "та, что делает море прозрачным,",
+    "так что ты узнаешь",
+    "затонувшие корабли:",
+    "твои многочисленные жизни!",
+    "Оставленные с голой",
+    "осведомлённостью о секретных мирах,",
+    "они посылают крики",
+    "через крабов",
+    "и рыб,",
+    "в солидарности с твоим",
+    "первым рождением."
+   ]
+  }
+ },
+ {
+  "id": 20,
+  "no": {
+   "title": "Det har regnet",
+   "text": [
+    "Det har regnet",
+    "og det lenker",
+    "våre liv sammen",
+    "Alt er deler av regnet:",
+    "Rommet, gatene og slettene",
+    "brister som av en puppe",
+    "i et nytt, forferdelig",
+    "lys."
+   ]
+  },
+  "ru": {
+   "title": "Шёл дождь",
+   "text": [
+    "Шёл дождь,",
+    "и он связывает",
+    "наши жизни вместе,",
+    "Всё является частью дождя:",
+    "Комната, улицы и равнины",
+    "лопаются как из куколки",
+    "в новый, ужасающий",
+    "свет."
+   ]
+  }
+ },
+ {
+  "id": 21,
+  "no": {
+   "title": "Dikter",
+   "text": [
+    "Du leter etter ordene",
+    "som om de var fugler",
+    "fløyet vekk fra deg",
+    "og tvinger dem tilbake",
+    "fra horisontene",
+    "fra nye landskap",
+    "Og de vender hjem",
+    "med de store skogers",
+    "sus i seg",
+    "og havets torden..."
+   ]
+  },
+  "ru": {
+   "title": "Поэт",
+   "text": [
+    "Ты ищешь слова",
+    "как будто это птицы",
+    "улетевшие от тебя,",
+    "и заставляешь их возвращаться",
+    "из горизонтов,",
+    "из новых ландшафтов,",
+    "И они возвращаются домой,",
+    "несущие шелест великих лесов,",
+    "и гром моря..."
+   ]
+  }
+ }
+]

@@ -1,0 +1,86 @@
+/* Типографика чистая, скандинавская: гротеск обычного начертания, строчные, строгая сетка,
+   волосяные линейки. Грязь — только в картинках и в зерне поверх страницы. */
+
+:root {
+  --paper: #dedede;
+  --bg: var(--paper);
+  --text: #111;
+  --muted: #5e5e5e;       /* контраст на бумаге ≈ 5.2:1 */
+  --line: #111;
+  --hair: #b9b9b9;
+  --sans: "Schibsted Grotesk Variable", "Onest Variable", "Helvetica Neue", Arial, sans-serif;
+  --gutter: clamp(1rem, 2.6vw, 2.25rem);
+  --col: calc((100vw - var(--gutter) * 2) / 12); /* ширина колонки 12-колоночной сетки */
+  --header-h: 3.25rem;
+  --ease: cubic-bezier(.2, .7, .1, 1);
+  /* шкала: подписи, текст, крупный текст, заголовки */
+  --fs-s: .8125rem;
+  --fs-m: clamp(1.0625rem, 1.15vw, 1.1875rem);
+  --fs-l: clamp(1.375rem, 2.3vw, 2rem);
+  --fs-xl: clamp(2.5rem, 6.4vw, 6.5rem);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: var(--fs-m);
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: -.005em;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* зерно поверх всего: бумага не бывает идеально ровной */
+body::after {
+  content: "";
+  position: fixed; inset: -50%;
+  z-index: 50; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: .16;
+  mix-blend-mode: multiply;
+  animation: grain .9s steps(6) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -4%); }
+  60% { transform: translate(-4%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(-1%, 4%); }
+}
+
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+button { font: inherit; color: inherit; }
+img { max-width: 100%; display: block; }
+::selection { background: var(--text); color: var(--bg); }
+
+:focus-visible { outline: 1px solid var(--text); outline-offset: 3px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* мелкая служебная строка: подписи, номера, годы */
+.meta {
+  font-size: var(--fs-s);
+  line-height: 1.35;
+  letter-spacing: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+  body::after { animation: none; }
+  html { scroll-behavior: auto !important; }
+}
