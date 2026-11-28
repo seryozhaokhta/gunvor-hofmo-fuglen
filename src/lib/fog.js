@@ -227,6 +227,8 @@ export function createFog(canvas, image, { mode = 'fog', fit = 'cover', bg = [0.
   }
 
   function wipe(x, y, rad) {
+    // в режиме тумана курсор стекло больше не протирает — только машет крыльями и смазывает
+    if (mode !== 'stipple') return;
     const g = mx.createRadialGradient(x, y, 0, x, y, rad);
     g.addColorStop(0, 'rgba(255,255,255,.55)');
     g.addColorStop(1, 'rgba(255,255,255,0)');
