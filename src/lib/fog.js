@@ -24,6 +24,7 @@ uniform float fitMode;  // 0 — cover, 1 — contain
 uniform vec2 grid;      // атлас кадров: колонки, строки
 uniform float fa, fb, fmix; // два соседних кадра и доля второго
 uniform float zoom;
+uniform vec2 center;   // какая точка картинки стоит в центре экрана
 uniform float feather;  // ширина растушёвки краёв картинки
 
 float rnd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -34,7 +35,7 @@ vec2 fit(vec2 u) {
   vec2 s = vec2(1.);
   if (fitMode < .5) { if (ra > ia) s.y = ia / ra; else s.x = ra / ia; }
   else { if (ra > ia) s.x = ra / ia; else s.y = ia / ra; }
-  return (u - .5) * s / zoom + .5;
+  return (u - .5) * s / zoom + center;
 }
 
 float cellLum(vec2 st, float f) {
@@ -53,13 +54,18 @@ void main() {
   float m = texture2D(mask, uv).r;
   vec2 st = fit(uv);
   float grainT = floor(t * 18.);
-  float g = hash(uv * res + grainT) - .5;
+  // зерно крупное, по 2 пикселя, и с резким контрастом
+  vec2 gp = floor(uv * res / 2.);
+  float g = hash(gp + grainT) - .5;
+  g = sign(g) * pow(abs(g) * 2., .6) * .5;
+  // пыль: редкие тёмные крапины, меняются несколько раз в секунду
+  float dust = step(.9965, rnd(floor(uv * res / 3.) + floor(t * 4.)));
 
   if (mode < .5) {
     // туман: размытие диском, радиус падает там, где стекло протёрто
     float clear = clamp(reveal + m, 0., 1.);
     float breathe = .005 * (sin(t * .7) + 1.);
-    float r = mix(.11, .0, clear) + breathe * (1. - m) + fogAdd * .12;
+    float r = mix(.11, .0, clear) + breathe * (1. - m) + fogAdd * .12 + .007 * sin(3.1416 * fmix);
     float acc = 0., wsum = 0.;
     for (int i = 0; i < 24; i++) {
       float fi = float(i);
@@ -73,7 +79,8 @@ void main() {
     // молочная пелена стекла поверх
     float milk = (1. - clear) * .45 + fogAdd * .5;
     v = mix(v, .93, milk);
-    v += g * .09;
+    v += g * .2;
+    v -= dust * .45;
     gl_FragColor = vec4(bg * v, 1.);
   } else {
     // точки: каждая клетка — точка, если картинка там достаточно тёмная
@@ -138,7 +145,7 @@ export function createFog(canvas, image, { mode = 'fog', fit = 'cover', bg = [0.
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mc);
 
   const U = (n) => gl.getUniformLocation(prog, n);
-  const u = Object.fromEntries(['res', 'imgRes', 't', 'reveal', 'fogAdd', 'drift', 'bg', 'mode', 'fitMode', 'grid', 'fa', 'fb', 'fmix', 'zoom', 'feather'].map((n) => [n, U(n)]));
+  const u = Object.fromEntries(['res', 'imgRes', 't', 'reveal', 'fogAdd', 'drift', 'bg', 'mode', 'fitMode', 'grid', 'fa', 'fb', 'fmix', 'zoom', 'feather', 'center'].map((n) => [n, U(n)]));
   gl.uniform1i(U('img'), 0);
   gl.uniform1i(U('mask'), 1);
   gl.uniform2f(u.imgRes, (image.naturalWidth || image.width) / cols, (image.naturalHeight || image.height) / rows);
@@ -155,7 +162,7 @@ export function createFog(canvas, image, { mode = 'fog', fit = 'cover', bg = [0.
   let raf = 0, running = false;
   const t0 = performance.now();
   // взмах: фаза идёт медленно сама и разгоняется от движения курсора или прокрутки
-  let phase = 0, push = 0, lastNow = t0;
+  let phase = 0, push = 0, speed = 0, lastNow = t0;
 
   function size() {
     const r = canvas.getBoundingClientRect();
@@ -164,16 +171,27 @@ export function createFog(canvas, image, { mode = 'fog', fit = 'cover', bg = [0.
     canvas.height = Math.max(1, Math.round(r.height * dpr));
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(u.res, canvas.width, canvas.height);
-    // на узком экране квадратный кадр чуть увеличиваем, чтобы птица не была мелкой
-    gl.uniform1f(u.zoom, fit === 'contain' && r.width / r.height < 0.8 ? 1.5 : 1);
+    if (count > 1) {
+      // птица во весь экран: на широком кадр заполняет ширину (верх и низ срезаны),
+      // на узком тоже ширину — кончики крыльев касаются краёв
+      const wide = r.width >= r.height;
+      gl.uniform1f(u.fitMode, wide ? 0 : 1);
+      gl.uniform1f(u.zoom, wide ? 1.04 : 1.12);
+      gl.uniform2f(u.center, 0.52, wide ? 0.6 : 0.55);
+    } else {
+      gl.uniform1f(u.zoom, 1);
+      gl.uniform2f(u.center, 0.5, 0.5);
+    }
   }
 
   function render(now) {
     reveal += (revealTarget - reveal) * 0.02;
     const dt = Math.min(0.05, (now - lastNow) / 1000); lastNow = now;
     if (count > 1) {
-      phase += dt * 1.2 + push;
-      push *= 0.9;
+      // скорость догоняет толчок с инерцией — без рывков
+      speed += (0.9 + push * 30 - speed) * 0.04;
+      push *= 0.94;
+      phase += dt * speed;
       const f = ((phase % count) + count) % count;
       const a = Math.floor(f);
       gl.uniform1f(u.fa, a); gl.uniform1f(u.fb, (a + 1) % count); gl.uniform1f(u.fmix, f - a);
@@ -215,7 +233,7 @@ export function createFog(canvas, image, { mode = 'fog', fit = 'cover', bg = [0.
       // смаз по направлению движения, и протираем всю линию, а не точками
       drift[0] = Math.max(-.08, Math.min(.08, drift[0] + ((x - last[0]) / 128) * 0.25));
       drift[1] = Math.max(-.08, Math.min(.08, drift[1] + ((y - last[1]) / 128) * 0.25));
-      push = Math.min(0.6, push + Math.hypot(x - last[0], y - last[1]) * 0.012);
+      push = Math.min(0.5, push + Math.hypot(x - last[0], y - last[1]) * 0.004);
       const steps = Math.ceil(Math.hypot(x - last[0], y - last[1]) / 3);
       for (let i = 1; i <= steps; i++) wipe(last[0] + ((x - last[0]) * i) / steps, last[1] + ((y - last[1]) * i) / steps, 12);
     } else wipe(x, y, 12);
@@ -240,7 +258,7 @@ export function createFog(canvas, image, { mode = 'fog', fit = 'cover', bg = [0.
     debugFrame(r, ms) { reveal = r; revealTarget = r; render(t0 + ms); },
     show(v) { revealTarget = reduced ? 1 : v ? 1 : 0; },
     fog(v) { fogAdd = Math.max(0, Math.min(1, v)); },
-    flap(px) { push = Math.min(0.6, push + Math.abs(px) * 0.004); },
+    flap(px) { push = Math.min(0.5, push + Math.abs(px) * 0.0015); },
     play() { if (running) return; running = true; raf = requestAnimationFrame(frame); },
     pause() { running = false; cancelAnimationFrame(raf); },
     destroy() {
