@@ -53,7 +53,8 @@ useHead({ title: '' });
 
 <style scoped>
 .cover { position: relative; height: 100svh; min-height: 32rem; overflow: hidden; background: var(--paper); }
-.cover-img { position: absolute; inset: 0; }
+/* селектор сильнее, чем .fog { position: relative } у компонента: в сборке порядок CSS другой */
+.cover > .cover-img { position: absolute; inset: 0; }
 
 /* та же 12-колоночная сетка, что у шапки */
 .cover-grid {
