@@ -67,13 +67,13 @@ useHead({ title: '' });
   mix-blend-mode: difference;
   color: #fff;
 }
-.cover-grid .meta { color: #fff; margin: 0 0 .9rem; grid-row: 2; align-self: end; }
+.cover-grid .meta { color: #fff; margin: 0 0 clamp(1.5rem, 4vh, 3rem); grid-row: 2; align-self: end; }
 .c-year { grid-column: 1 / 4; }
 .c-pub { grid-column: 7 / 11; max-width: 20rem; }
 .c-down { grid-column: 11 / 13; justify-self: end; pointer-events: auto; text-decoration: none; }
 .c-title {
   grid-column: 1 / -1; grid-row: 3;
-  margin: 0 0 0 -.06em;
+  margin: 0 0 0 -.078em; /* левый край буквы — по линии сетки, как «1990» */
   /* слово во всю ширину сетки (ширина «Fuglen» и «Птица» ≈ 2.67 кегля), но не выше 60% экрана */
   font-size: min(calc((100vw - var(--gutter) * 2) / 2.72), 60svh);
   font-weight: 420;

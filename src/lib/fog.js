@@ -88,14 +88,14 @@ void main() {
     }
     float v = acc / wsum;
     // молочная пелена стекла поверх
-    float milk = (1. - clear) * .45 + fogAdd * .5 + cloud * .14 * (1. - m);
+    float milk = (1. - clear) * .45 + fogAdd * .5 + cloud * .08 * (1. - m);
     v = mix(v, .93, milk);
     // места, где птица прижата к стеклу: самые тёмные перья проступают резко,
     // в полном разрешении, без тумана; клубы шума медленно гуляют и прячут часть из них
     float sharp = lum(st);
     float contact = smoothstep(.28, .58, 1. - sharp) * (1. - cloud * .6) * reveal;
     v = mix(v, sharp, contact);
-    v += g * (.07 + cloud * .16) * (1. - contact * .6);
+    v += g * (.04 + cloud * .08) * (1. - contact * .6);
     gl_FragColor = vec4(bg * v, 1.);
   } else {
     // точки: каждая клетка — точка, если картинка там достаточно тёмная
@@ -191,8 +191,8 @@ export function createFog(canvas, image, { mode = 'fog', fit = 'cover', bg = [0.
       // на узком тоже ширину — кончики крыльев касаются краёв
       const wide = r.width >= r.height;
       gl.uniform1f(u.fitMode, wide ? 0 : 1);
-      gl.uniform1f(u.zoom, wide ? 1.65 : 1.7);
-      gl.uniform2f(u.center, wide ? 0.42 : 0.4, wide ? 0.6 : 0.6);
+      gl.uniform1f(u.zoom, wide ? 1.56 : 1.6);
+      gl.uniform2f(u.center, wide ? 0.44 : 0.42, 0.58);
     } else {
       gl.uniform1f(u.zoom, 1);
       gl.uniform2f(u.center, 0.5, 0.5);
