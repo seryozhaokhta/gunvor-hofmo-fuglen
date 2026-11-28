@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useHead } from '@unhead/vue';
 import FogImage from '../components/FogImage.vue';
-import birdFog from '../assets/bird-fog.webp';
+import petrel from '../assets/petrel-atlas.webp';
 import birdStipple from '../assets/bird-stipple.webp';
 import poems from '../data/poems.json';
 import { ui } from '../data/ui.js';
@@ -19,7 +19,7 @@ useHead({ title: '' });
 
 <template>
   <section class="cover">
-    <FogImage class="cover-img" :src="birdFog" scroll-fog />
+    <FogImage class="cover-img" :src="petrel" :frames="[4, 2, 8]" fit="contain" alt="" scroll-fog />
     <div class="cover-grid">
       <p class="c-year meta">1990</p>
       <p class="c-pub meta">{{ t.sub }}</p>

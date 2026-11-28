@@ -9,6 +9,7 @@ const props = defineProps({
   mode: { type: String, default: 'fog' },      // fog | stipple
   fit: { type: String, default: 'cover' },     // cover | contain
   scrollFog: { type: Boolean, default: false }, // при прокрутке картинка уходит в туман
+  frames: { type: Array, default: () => [1, 1, 1] },   // атлас кадров: колонки, строки, число кадров
 });
 
 const box = ref(null);
@@ -28,7 +29,8 @@ onMounted(() => {
   img.src = props.src;
   img.onload = () => {
     if (!canvas.value) return;
-    try { fx = createFog(canvas.value, img, { mode: props.mode, fit: props.fit, bg: paper(), reduced }); } catch (e) { console.warn(e); fx = null; }
+    try { const [cols, rows, count] = props.frames;
+    fx = createFog(canvas.value, img, { mode: props.mode, fit: props.fit, bg: paper(), reduced, cols, rows, count }); } catch (e) { console.warn(e); fx = null; }
     if (!fx) return;
     live.value = true;
     io = new IntersectionObserver(([en]) => {
@@ -37,7 +39,9 @@ onMounted(() => {
     }, { threshold: [0, 0.3, 0.6] });
     io.observe(box.value);
     if (props.scrollFog) {
-      onScroll = () => fx.fog(window.scrollY / window.innerHeight);
+      let lastY = window.scrollY;
+      // прокрутка тоже машет крыльями — на телефоне это главный способ
+      onScroll = () => { fx.fog(window.scrollY / window.innerHeight); fx.flap(window.scrollY - lastY); lastY = window.scrollY; };
       window.addEventListener('scroll', onScroll, { passive: true });
     }
     onVis = () => { if (document.hidden) fx.pause(); };
@@ -55,7 +59,8 @@ onBeforeUnmount(() => {
 
 <template>
   <figure ref="box" class="fog">
-    <img :src="src" :alt="alt" :class="[fit, { hide: live }]" />
+    <!-- у атласа кадров заглушки нет: целиком он показал бы всю раскадровку -->
+    <img v-if="frames[2] === 1" :src="src" :alt="alt" :class="[fit, { hide: live }]" />
     <canvas ref="canvas" aria-hidden="true" :class="{ show: live }"></canvas>
     <figcaption v-if="$slots.default"><slot /></figcaption>
   </figure>
