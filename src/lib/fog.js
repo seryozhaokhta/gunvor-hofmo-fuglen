@@ -28,6 +28,16 @@ uniform vec2 center;   // какая точка картинки стоит в �
 uniform float feather;  // ширина растушёвки краёв картинки
 
 float rnd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float vnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3. - 2. * f);
+  return mix(mix(rnd(i), rnd(i + vec2(1., 0.)), f.x), mix(rnd(i + vec2(0., 1.)), rnd(i + 1.), f.x), f.y);
+}
+float fbm(vec2 p) {
+  float v = 0., a = .5;
+  for (int i = 0; i < 4; i++) { v += a * vnoise(p); p = p * 2.03 + 7.1; a *= .5; }
+  return v;
+}
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 
 vec2 fit(vec2 u) {
@@ -55,32 +65,32 @@ void main() {
   vec2 st = fit(uv);
   float grainT = floor(t * 18.);
   // зерно крупное, по 2 пикселя, и с резким контрастом
-  vec2 gp = floor(uv * res / 2.);
-  float g = hash(gp + grainT) - .5;
-  g = sign(g) * pow(abs(g) * 2., .6) * .5;
-  // пыль: редкие тёмные крапины, меняются несколько раз в секунду
-  float dust = step(.9965, rnd(floor(uv * res / 3.) + floor(t * 4.)));
+  float g = hash(uv * res + grainT) - .5;
+  // клубы: медленный фрактальный шум, который течёт и закручивается;
+  // в клубах зерно гуще и туман плотнее — как дыхание на стекле
+  vec2 q = uv * vec2(res.x / res.y, 1.) * 2.2;
+  vec2 flow = vec2(fbm(q + vec2(t * .05, -t * .03)), fbm(q + vec2(5.2, 1.3) - t * .04));
+  float cloud = smoothstep(.25, .85, fbm(q + flow * 1.6 + vec2(0., t * .02)));
 
   if (mode < .5) {
     // туман: размытие диском, радиус падает там, где стекло протёрто
     float clear = clamp(reveal + m, 0., 1.);
     float breathe = .005 * (sin(t * .7) + 1.);
-    float r = mix(.11, .0, clear) + breathe * (1. - m) + fogAdd * .12 + .007 * sin(3.1416 * fmix);
+    float r = mix(.11, .0, clear) + breathe * (1. - m) + fogAdd * .12 + .007 * sin(3.1416 * fmix) + cloud * .015 * (1. - m);
     float acc = 0., wsum = 0.;
-    for (int i = 0; i < 24; i++) {
+    for (int i = 0; i < 14; i++) {
       float fi = float(i);
       float a = fi * 2.39996 + hash(uv * res) * 6.283;
-      float rr = r * sqrt((fi + .5) / 24.);
-      vec2 o = vec2(cos(a), sin(a)) * rr + drift * (fi / 24. - .5) * (1. - m * .5);
+      float rr = r / zoom * sqrt((fi + .5) / 14.); // при увеличении размытие не должно расти
+      vec2 o = vec2(cos(a), sin(a)) * rr + drift * (fi / 14. - .5) * (1. - m * .5);
       acc += lum(st + o);
       wsum += 1.;
     }
     float v = acc / wsum;
     // молочная пелена стекла поверх
-    float milk = (1. - clear) * .45 + fogAdd * .5;
+    float milk = (1. - clear) * .45 + fogAdd * .5 + cloud * .14 * (1. - m);
     v = mix(v, .93, milk);
-    v += g * .2;
-    v -= dust * .45;
+    v += g * (.07 + cloud * .16);
     gl_FragColor = vec4(bg * v, 1.);
   } else {
     // точки: каждая клетка — точка, если картинка там достаточно тёмная
@@ -166,7 +176,7 @@ export function createFog(canvas, image, { mode = 'fog', fit = 'cover', bg = [0.
 
   function size() {
     const r = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, mode === 'stipple' ? 2 : 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, mode === 'stipple' ? 2 : 1);
     canvas.width = Math.max(1, Math.round(r.width * dpr));
     canvas.height = Math.max(1, Math.round(r.height * dpr));
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -176,8 +186,8 @@ export function createFog(canvas, image, { mode = 'fog', fit = 'cover', bg = [0.
       // на узком тоже ширину — кончики крыльев касаются краёв
       const wide = r.width >= r.height;
       gl.uniform1f(u.fitMode, wide ? 0 : 1);
-      gl.uniform1f(u.zoom, wide ? 1.04 : 1.12);
-      gl.uniform2f(u.center, 0.52, wide ? 0.6 : 0.55);
+      gl.uniform1f(u.zoom, wide ? 1.65 : 1.7);
+      gl.uniform2f(u.center, wide ? 0.42 : 0.4, wide ? 0.6 : 0.6);
     } else {
       gl.uniform1f(u.zoom, 1);
       gl.uniform2f(u.center, 0.5, 0.5);
