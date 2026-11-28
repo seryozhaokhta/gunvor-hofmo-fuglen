@@ -1,0 +1,230 @@
+// Изображение за матовым стеклом. Картинка проявляется из тумана, курсор или палец
+// протирают стекло, протёртое место медленно запотевает снова. Поверх — живое зерно.
+// Режим «stipple»: картинка собирается из точек, под курсором точки разлетаются, как перья.
+
+const VERT = `
+attribute vec2 p;
+varying vec2 uv;
+void main() { uv = vec2(p.x * .5 + .5, .5 - p.y * .5); gl_Position = vec4(p, 0., 1.); }`;
+
+const FRAG = `
+precision highp float;
+varying vec2 uv;
+uniform sampler2D img;
+uniform sampler2D mask;
+uniform vec2 res;       // холст, px
+uniform vec2 imgRes;    // картинка, px
+uniform float t;
+uniform float reveal;   // 0 — туман, 1 — проявлено
+uniform float fogAdd;   // дополнительный туман (от прокрутки)
+uniform vec2 drift;     // смаз по скорости курсора
+uniform vec3 bg;        // цвет бумаги
+uniform float mode;     // 0 — туман, 1 — точки
+uniform float fitMode;  // 0 — cover, 1 — contain
+
+float rnd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+
+vec2 fit(vec2 u) {
+  float ra = res.x / res.y, ia = imgRes.x / imgRes.y;
+  vec2 s = vec2(1.);
+  if (fitMode < .5) { if (ra > ia) s.y = ia / ra; else s.x = ra / ia; }
+  else { if (ra > ia) s.x = ra / ia; else s.y = ia / ra; }
+  return (u - .5) * s + .5;
+}
+
+float lum(vec2 st) {
+  // за краями картинки — бумага
+  vec2 e = smoothstep(vec2(0.), vec2(.04), st) * smoothstep(vec2(0.), vec2(.04), 1. - st);
+  return mix(1., texture2D(img, clamp(st, 0., 1.)).r, e.x * e.y);
+}
+
+void main() {
+  float m = texture2D(mask, uv).r;
+  vec2 st = fit(uv);
+  float grainT = floor(t * 18.);
+  float g = hash(uv * res + grainT) - .5;
+
+  if (mode < .5) {
+    // туман: размытие диском, радиус падает там, где стекло протёрто
+    float clear = clamp(reveal + m, 0., 1.);
+    float breathe = .005 * (sin(t * .7) + 1.);
+    float r = mix(.11, .0, clear) + breathe * (1. - m) + fogAdd * .12;
+    float acc = 0., wsum = 0.;
+    for (int i = 0; i < 24; i++) {
+      float fi = float(i);
+      float a = fi * 2.39996 + hash(uv * res) * 6.283;
+      float rr = r * sqrt((fi + .5) / 24.);
+      vec2 o = vec2(cos(a), sin(a)) * rr + drift * (fi / 24. - .5) * (1. - m * .5);
+      acc += lum(st + o);
+      wsum += 1.;
+    }
+    float v = acc / wsum;
+    // молочная пелена стекла поверх
+    float milk = (1. - clear) * .45 + fogAdd * .5;
+    v = mix(v, .93, milk);
+    v += g * .09;
+    gl_FragColor = vec4(bg * v, 1.);
+  } else {
+    // точки: каждая клетка — точка, если картинка там достаточно тёмная
+    vec2 cell = floor(uv * res / 2.);
+    float h = rnd(cell);
+    float h2 = rnd(cell + 91.7);
+    // под курсором точки срываются с места и летят
+    vec2 off = (vec2(h, h2) - .5) * m * .25 + drift * m * 2.;
+    float d = 1. - lum(st + off);
+    d = pow(d, .85) * (.25 + reveal * .9);
+    float ink = d > .02 ? step(h, d) : 0.;
+    float v = 1. - ink * .92;
+    v += g * .05;
+    gl_FragColor = vec4(bg * v, 1.);
+  }
+}`;
+
+function compile(gl, type, src) {
+  const sh = gl.createShader(type);
+  gl.shaderSource(sh, src);
+  gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+  return sh;
+}
+
+function texture(gl, unit) {
+  const tex = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  return tex;
+}
+
+export function createFog(canvas, image, { mode = 'fog', fit = 'cover', bg = [0.87, 0.87, 0.87], reduced = false } = {}) {
+  const gl = canvas.getContext('webgl', { antialias: false });
+  if (!gl) return null;
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl, gl.VERTEX_SHADER, VERT));
+  gl.attachShader(prog, compile(gl, gl.FRAGMENT_SHADER, FRAG));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'p');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+  texture(gl, 0);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+
+  // маска протирания: маленький холст, курсор рисует в нём мягкие пятна
+  const mc = document.createElement('canvas');
+  mc.width = mc.height = 128;
+  const mx = mc.getContext('2d');
+  mx.fillStyle = '#000'; mx.fillRect(0, 0, 128, 128);
+  texture(gl, 1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mc);
+
+  const U = (n) => gl.getUniformLocation(prog, n);
+  const u = Object.fromEntries(['res', 'imgRes', 't', 'reveal', 'fogAdd', 'drift', 'bg', 'mode', 'fitMode'].map((n) => [n, U(n)]));
+  gl.uniform1i(U('img'), 0);
+  gl.uniform1i(U('mask'), 1);
+  gl.uniform2f(u.imgRes, image.naturalWidth || image.width, image.naturalHeight || image.height);
+  gl.uniform3f(u.bg, bg[0], bg[1], bg[2]);
+  gl.uniform1f(u.mode, mode === 'stipple' ? 1 : 0);
+  gl.uniform1f(u.fitMode, fit === 'contain' ? 1 : 0);
+
+  let reveal = reduced ? 1 : 0, revealTarget = reduced ? 1 : 0;
+  let fogAdd = 0;
+  const drift = [0, 0];
+  let last = null;
+  let raf = 0, running = false;
+  const t0 = performance.now();
+
+  function size() {
+    const r = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, mode === 'stipple' ? 2 : 1.5);
+    canvas.width = Math.max(1, Math.round(r.width * dpr));
+    canvas.height = Math.max(1, Math.round(r.height * dpr));
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(u.res, canvas.width, canvas.height);
+  }
+
+  function render(now) {
+    reveal += (revealTarget - reveal) * 0.02;
+    drift[0] *= 0.9; drift[1] *= 0.9;
+    // стекло запотевает обратно
+    mx.globalCompositeOperation = 'source-over';
+    mx.fillStyle = 'rgba(0,0,0,0.012)';
+    mx.fillRect(0, 0, 128, 128);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mc);
+    gl.uniform1f(u.t, (now - t0) / 1000);
+    gl.uniform1f(u.reveal, reveal);
+    gl.uniform1f(u.fogAdd, fogAdd);
+    gl.uniform2f(u.drift, drift[0], drift[1]);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  function frame(now) {
+    if (!running) return;
+    render(now);
+    raf = requestAnimationFrame(frame);
+  }
+
+  function wipe(x, y, rad) {
+    const g = mx.createRadialGradient(x, y, 0, x, y, rad);
+    g.addColorStop(0, 'rgba(255,255,255,.55)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    mx.globalCompositeOperation = 'lighter';
+    mx.fillStyle = g;
+    mx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+
+  function onMove(e) {
+    const r = canvas.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * 128;
+    const y = ((e.clientY - r.top) / r.height) * 128;
+    if (last) {
+      // смаз по направлению движения, и протираем всю линию, а не точками
+      drift[0] = Math.max(-.08, Math.min(.08, drift[0] + ((x - last[0]) / 128) * 0.25));
+      drift[1] = Math.max(-.08, Math.min(.08, drift[1] + ((y - last[1]) / 128) * 0.25));
+      const steps = Math.ceil(Math.hypot(x - last[0], y - last[1]) / 3);
+      for (let i = 1; i <= steps; i++) wipe(last[0] + ((x - last[0]) * i) / steps, last[1] + ((y - last[1]) * i) / steps, 12);
+    } else wipe(x, y, 12);
+    last = [x, y];
+  }
+  function onLeave() { last = null; }
+  function onDown(e) {
+    const r = canvas.getBoundingClientRect();
+    wipe(((e.clientX - r.left) / r.width) * 128, ((e.clientY - r.top) / r.height) * 128, 22);
+  }
+  canvas.addEventListener('pointermove', onMove);
+  canvas.addEventListener('pointerleave', onLeave);
+  canvas.addEventListener('pointerdown', onDown);
+
+  const ro = new ResizeObserver(() => { size(); if (!running) render(performance.now()); });
+  ro.observe(canvas);
+  size();
+  render(performance.now());
+
+  const api = {
+    // для отладки: кадр в произвольный момент, когда вкладка скрыта и rAF стоит
+    debugFrame(r, ms) { reveal = r; revealTarget = r; render(t0 + ms); },
+    show(v) { revealTarget = reduced ? 1 : v ? 1 : 0; },
+    fog(v) { fogAdd = Math.max(0, Math.min(1, v)); },
+    play() { if (running) return; running = true; raf = requestAnimationFrame(frame); },
+    pause() { running = false; cancelAnimationFrame(raf); },
+    destroy() {
+      running = false; cancelAnimationFrame(raf); ro.disconnect();
+      canvas.removeEventListener('pointermove', onMove);
+      canvas.removeEventListener('pointerleave', onLeave);
+      canvas.removeEventListener('pointerdown', onDown);
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+    },
+  };
+  if (import.meta.env?.DEV) canvas._fog = api;
+  return api;
+}
