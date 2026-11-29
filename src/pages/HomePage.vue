@@ -5,7 +5,6 @@ import FogImage from '../components/FogImage.vue';
 import petrel from '../assets/petrel-atlas.webp';
 import petrelSmall from '../assets/petrel-atlas-s.webp';
 import petrelTiny from '../assets/petrel-tiny.webp';
-import birdStipple from '../assets/bird-stipple.webp';
 import poems from '../data/poems.json';
 import { ui } from '../data/ui.js';
 import { prefix } from '../routes.js';
@@ -48,10 +47,6 @@ useHead({
         </RouterLink>
       </li>
     </ol>
-  </section>
-
-  <section class="away" aria-hidden="true">
-    <FogImage class="away-img" :src="birdStipple" mode="stipple" fit="contain" />
   </section>
 
   <footer class="end meta">
@@ -115,8 +110,6 @@ li a {
 li a:hover .tt { transform: translateX(.4rem); }
 li a:hover .first, li a:hover .n { color: var(--text); }
 
-.away { padding: 0 var(--gutter); }
-.away-img { height: min(110vw, 92svh); }
 
 .end {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 2rem;

@@ -16,6 +16,8 @@ function langRoutes(lang) {
 export const routes = [
   ...langRoutes('ru'),
   ...langRoutes('no'),
+  // закрома: снятые с сайта эффекты, ссылок сюда нет
+  { path: '/lab', name: 'lab', component: () => import('./pages/LabPage.vue') },
   { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('./pages/NotFound.vue') },
 ];
 
