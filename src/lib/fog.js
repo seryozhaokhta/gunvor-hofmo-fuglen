@@ -38,7 +38,7 @@ float vnoise(vec2 p) {
 }
 float fbm(vec2 p) {
   float v = 0., a = .5;
-  for (int i = 0; i < 3; i++) { v += a * vnoise(p); p = p * 2.03 + 7.1; a *= .5; }
+  for (int i = 0; i < 4; i++) { v += a * vnoise(p); p = p * 2.03 + 7.1; a *= .5; }
   return v;
 }
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -70,18 +70,16 @@ void main() {
   // зерно крупное, по 2 пикселя, и с резким контрастом
   // клубы: шум, искажённый сам собой дважды, — завихрения, как пар на холодном стекле
   vec2 asp = vec2(res.x / res.y, 1.);
-  vec2 q = uv * asp * 1.8 + wind;
+  vec2 q = uv * asp * 2.2 + wind;
   // порыв от взмаха: от тела птицы расходится волна и раздвигает туман
   vec2 fromBody = (uv - body) * asp;
   float dB = length(fromBody);
   float ring = exp(-pow((dB - gust * .55) * 5., 2.)) * exp(-gust * 1.6);
   q -= normalize(fromBody + 1e-4) * ring * .35;
-  vec2 w1 = vec2(fbm(q + vec2(t * .04, 0.)), fbm(q + vec2(5.2, 1.3) - t * .035));
-  vec2 w2 = vec2(fbm(q + 3. * w1 + vec2(1.7, 9.2) + t * .03), fbm(q + 3. * w1 + vec2(8.3, 2.8)));
-  float cloud = smoothstep(.32, .82, fbm(q + 2.4 * w2)) * (1. - ring * .7);
-  // зерно: в густом тумане крупнее и мягче, в тонком — мелкое и резкое
-  float gs = mix(1., 2.6, cloud);
-  float g = (hash(floor(uv * res / gs) + grainT) - .5) * mix(1., .7, cloud);
+  // клубы как в варианте, который понравился: шум течёт по самому себе и медленно закручивается
+  vec2 flow = vec2(fbm(q + vec2(t * .05, -t * .03)), fbm(q + vec2(5.2, 1.3) - t * .04));
+  float cloud = smoothstep(.25, .85, fbm(q + flow * 1.6 + vec2(0., t * .02))) * (1. - ring * .7);
+  float g = hash(uv * res + grainT) - .5;
 
   if (mode < .5) {
     // туман: размытие диском, радиус падает там, где стекло протёрто
@@ -99,14 +97,14 @@ void main() {
     }
     float v = acc / wsum;
     // молочная пелена стекла поверх
-    float milk = (1. - clear) * .45 + fogAdd * .5 + cloud * .08 * (1. - m);
+    float milk = (1. - clear) * .45 + fogAdd * .5 + cloud * .14 * (1. - m);
     v = mix(v, .93, milk);
     // места, где птица прижата к стеклу: самые тёмные перья проступают резко,
     // в полном разрешении, без тумана; клубы шума медленно гуляют и прячут часть из них
     float sharp = lum(st);
     float contact = smoothstep(.28, .58, 1. - sharp) * (1. - cloud * .6) * reveal;
     v = mix(v, sharp, contact);
-    v += g * (.04 + cloud * .08) * (1. - contact * .6);
+    v += g * (.07 + cloud * .16) * (1. - contact * .6);
     gl_FragColor = vec4(bg * v, 1.);
   } else {
     // точки: каждая клетка — точка, если картинка там достаточно тёмная
@@ -195,8 +193,8 @@ export function createFog(canvas, image, { mode = 'fog', fit = 'cover', bg = [0.
 
   function size() {
     const r = canvas.getBoundingClientRect();
-    // туман размытый — 0.75 разрешения хватает, видеокарте легче
-    const dpr = mode === 'stipple' ? Math.min(window.devicePixelRatio || 1, 2) : 0.75;
+    // туман в разрешении 1:1 — зерно остаётся резким, как в понравившемся варианте
+    const dpr = mode === 'stipple' ? Math.min(window.devicePixelRatio || 1, 2) : 1;
     canvas.width = Math.max(1, Math.round(r.width * dpr));
     canvas.height = Math.max(1, Math.round(r.height * dpr));
     gl.viewport(0, 0, canvas.width, canvas.height);
