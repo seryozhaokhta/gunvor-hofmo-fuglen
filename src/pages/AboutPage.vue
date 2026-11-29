@@ -19,7 +19,7 @@ useHead({ title: computed(() => b.value.title) });
     <header class="top">
       <p class="years meta">{{ b.years }}</p>
       <h1 class="h">{{ b.title }}</h1>
-      <FogImage class="portrait" :src="portrait" :alt="b.title" />
+      <FogImage class="portrait" :src="portrait" :alt="b.title" eager />
       <p class="lead">{{ b.lead }}</p>
     </header>
 

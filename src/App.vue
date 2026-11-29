@@ -4,12 +4,19 @@ import { useRoute } from 'vue-router';
 import { useHead } from '@unhead/vue';
 import SiteHeader from './components/SiteHeader.vue';
 import { ui } from './data/ui.js';
+import fontLatin from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
+import fontCyr from '@fontsource-variable/onest/files/onest-cyrillic-wght-normal.woff2?url';
 
 const route = useRoute();
 const lang = computed(() => route.meta.lang || 'ru');
 const t = computed(() => ui[lang.value]);
 
 useHead({
+  // оба шрифта — сразу, вместе со страницей
+  link: [
+    { rel: 'preload', as: 'font', type: 'font/woff2', href: fontLatin, crossorigin: '' },
+    { rel: 'preload', as: 'font', type: 'font/woff2', href: fontCyr, crossorigin: '' },
+  ],
   htmlAttrs: { lang: computed(() => t.value.htmlLang) },
   titleTemplate: (title) => (title ? `${title} — ${t.value.siteTitle}` : t.value.siteTitle),
 });

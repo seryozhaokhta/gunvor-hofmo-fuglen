@@ -3,6 +3,8 @@ import { computed } from 'vue';
 import { useHead } from '@unhead/vue';
 import FogImage from '../components/FogImage.vue';
 import petrel from '../assets/petrel-atlas.webp';
+import petrelSmall from '../assets/petrel-atlas-s.webp';
+import petrelTiny from '../assets/petrel-tiny.webp';
 import birdStipple from '../assets/bird-stipple.webp';
 import poems from '../data/poems.json';
 import { ui } from '../data/ui.js';
@@ -14,12 +16,19 @@ const pre = computed(() => prefix(props.lang));
 // в содержании рядом с названием — первая строка стихотворения
 const list = computed(() => poems.map((p) => ({ id: p.id, title: p[props.lang].title, first: p[props.lang].text.find((l) => l.trim()) })));
 
-useHead({ title: '' });
+// атлас начинает качаться вместе со страницей, а не после JS; телефону — лёгкий
+useHead({
+  title: '',
+  link: [
+    { rel: 'preload', as: 'image', href: petrel, media: '(min-width: 761px)', fetchpriority: 'high' },
+    { rel: 'preload', as: 'image', href: petrelSmall, media: '(max-width: 760px)', fetchpriority: 'high' },
+  ],
+});
 </script>
 
 <template>
   <section class="cover">
-    <FogImage class="cover-img" :src="petrel" :frames="[4, 2, 8]" fit="contain" alt="" scroll-fog />
+    <FogImage class="cover-img" :src="petrel" :src-small="petrelSmall" :placeholder="petrelTiny" :frames="[4, 2, 8]" fit="contain" alt="" scroll-fog eager />
     <div class="cover-grid">
       <p class="c-year meta">1990</p>
       <p class="c-pub meta">{{ t.sub }}</p>

@@ -26,6 +26,9 @@ uniform float fa, fb, fmix; // два соседних кадра и доля в
 uniform float zoom;
 uniform vec2 center;   // какая точка картинки стоит в центре экрана
 uniform float feather;  // ширина растушёвки краёв картинки
+uniform vec2 wind;     // смещение клубов ветром от курсора
+uniform vec2 body;     // где на экране тело птицы (uv)
+uniform float gust;    // время с начала взмаха вниз, с
 
 float rnd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float vnoise(vec2 p) {
@@ -35,7 +38,7 @@ float vnoise(vec2 p) {
 }
 float fbm(vec2 p) {
   float v = 0., a = .5;
-  for (int i = 0; i < 4; i++) { v += a * vnoise(p); p = p * 2.03 + 7.1; a *= .5; }
+  for (int i = 0; i < 3; i++) { v += a * vnoise(p); p = p * 2.03 + 7.1; a *= .5; }
   return v;
 }
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -65,12 +68,20 @@ void main() {
   vec2 st = fit(uv);
   float grainT = floor(t * 18.);
   // зерно крупное, по 2 пикселя, и с резким контрастом
-  float g = hash(uv * res + grainT) - .5;
-  // клубы: медленный фрактальный шум, который течёт и закручивается;
-  // в клубах зерно гуще и туман плотнее — как дыхание на стекле
-  vec2 q = uv * vec2(res.x / res.y, 1.) * 2.2;
-  vec2 flow = vec2(fbm(q + vec2(t * .05, -t * .03)), fbm(q + vec2(5.2, 1.3) - t * .04));
-  float cloud = smoothstep(.25, .85, fbm(q + flow * 1.6 + vec2(0., t * .02)));
+  // клубы: шум, искажённый сам собой дважды, — завихрения, как пар на холодном стекле
+  vec2 asp = vec2(res.x / res.y, 1.);
+  vec2 q = uv * asp * 1.8 + wind;
+  // порыв от взмаха: от тела птицы расходится волна и раздвигает туман
+  vec2 fromBody = (uv - body) * asp;
+  float dB = length(fromBody);
+  float ring = exp(-pow((dB - gust * .55) * 5., 2.)) * exp(-gust * 1.6);
+  q -= normalize(fromBody + 1e-4) * ring * .35;
+  vec2 w1 = vec2(fbm(q + vec2(t * .04, 0.)), fbm(q + vec2(5.2, 1.3) - t * .035));
+  vec2 w2 = vec2(fbm(q + 3. * w1 + vec2(1.7, 9.2) + t * .03), fbm(q + 3. * w1 + vec2(8.3, 2.8)));
+  float cloud = smoothstep(.32, .82, fbm(q + 2.4 * w2)) * (1. - ring * .7);
+  // зерно: в густом тумане крупнее и мягче, в тонком — мелкое и резкое
+  float gs = mix(1., 2.6, cloud);
+  float g = (hash(floor(uv * res / gs) + grainT) - .5) * mix(1., .7, cloud);
 
   if (mode < .5) {
     // туман: размытие диском, радиус падает там, где стекло протёрто
@@ -160,7 +171,7 @@ export function createFog(canvas, image, { mode = 'fog', fit = 'cover', bg = [0.
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mc);
 
   const U = (n) => gl.getUniformLocation(prog, n);
-  const u = Object.fromEntries(['res', 'imgRes', 't', 'reveal', 'fogAdd', 'drift', 'bg', 'mode', 'fitMode', 'grid', 'fa', 'fb', 'fmix', 'zoom', 'feather', 'center'].map((n) => [n, U(n)]));
+  const u = Object.fromEntries(['res', 'imgRes', 't', 'reveal', 'fogAdd', 'drift', 'bg', 'mode', 'fitMode', 'grid', 'fa', 'fb', 'fmix', 'zoom', 'feather', 'center', 'wind', 'body', 'gust'].map((n) => [n, U(n)]));
   gl.uniform1i(U('img'), 0);
   gl.uniform1i(U('mask'), 1);
   gl.uniform2f(u.imgRes, (image.naturalWidth || image.width) / cols, (image.naturalHeight || image.height) / rows);
@@ -178,10 +189,14 @@ export function createFog(canvas, image, { mode = 'fog', fit = 'cover', bg = [0.
   const t0 = performance.now();
   // взмах: фаза идёт медленно сама и разгоняется от движения курсора или прокрутки
   let phase = 0, push = 0, speed = 0, lastNow = t0;
+  // ветер: курсор сдувает клубы, они медленно оседают обратно; порыв — от каждого взмаха вниз
+  const wind = [0, 0], windV = [0, 0];
+  let gustT = 9, lastFrame = -1;
 
   function size() {
     const r = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, mode === 'stipple' ? 2 : 1);
+    // туман размытый — 0.75 разрешения хватает, видеокарте легче
+    const dpr = mode === 'stipple' ? Math.min(window.devicePixelRatio || 1, 2) : 0.75;
     canvas.width = Math.max(1, Math.round(r.width * dpr));
     canvas.height = Math.max(1, Math.round(r.height * dpr));
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -192,7 +207,11 @@ export function createFog(canvas, image, { mode = 'fog', fit = 'cover', bg = [0.
       const wide = r.width >= r.height;
       gl.uniform1f(u.fitMode, wide ? 0 : 1);
       gl.uniform1f(u.zoom, wide ? 1.56 : 1.6);
-      gl.uniform2f(u.center, wide ? 0.44 : 0.42, 0.58);
+      const cx = wide ? 0.44 : 0.42, cy = 0.58, z = wide ? 1.56 : 1.6;
+      gl.uniform2f(u.center, cx, cy);
+      // тело птицы в кадре ≈ (0.3, 0.68); обратное к fit(): u = (st − center)·zoom/s + .5, s = (1, 1/ra)
+      const ra = r.width / r.height;
+      gl.uniform2f(u.body, (0.3 - cx) * z + 0.5, (0.68 - cy) * z * ra + 0.5);
     } else {
       gl.uniform1f(u.zoom, 1);
       gl.uniform2f(u.center, 0.5, 0.5);
@@ -200,7 +219,7 @@ export function createFog(canvas, image, { mode = 'fog', fit = 'cover', bg = [0.
   }
 
   function render(now) {
-    reveal += (revealTarget - reveal) * 0.02;
+    reveal += (revealTarget - reveal) * 0.06;
     const dt = Math.min(0.05, (now - lastNow) / 1000); lastNow = now;
     if (count > 1) {
       // скорость догоняет толчок с инерцией — без рывков
@@ -210,14 +229,24 @@ export function createFog(canvas, image, { mode = 'fog', fit = 'cover', bg = [0.
       const f = ((phase % count) + count) % count;
       const a = Math.floor(f);
       gl.uniform1f(u.fa, a); gl.uniform1f(u.fb, (a + 1) % count); gl.uniform1f(u.fmix, f - a);
+      // кадр 2 — крылья пошли вниз: запускаем порыв
+      if (a === 2 && lastFrame !== 2) gustT = 0;
+      lastFrame = a;
     }
     drift[0] *= 0.9; drift[1] *= 0.9;
+    gustT += dt;
+    windV[0] = windV[0] * 0.95 + drift[0] * 0.02; windV[1] = windV[1] * 0.95 + drift[1] * 0.02;
+    wind[0] = (wind[0] - windV[0]) * 0.995; wind[1] = (wind[1] - windV[1]) * 0.995;
+    gl.uniform2f(u.wind, wind[0], wind[1]);
+    gl.uniform1f(u.gust, gustT);
     // стекло запотевает обратно
     mx.globalCompositeOperation = 'source-over';
     mx.fillStyle = 'rgba(0,0,0,0.012)';
     mx.fillRect(0, 0, 128, 128);
-    gl.activeTexture(gl.TEXTURE1);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mc);
+    if (mode === 'stipple') {
+      gl.activeTexture(gl.TEXTURE1);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mc);
+    }
     gl.uniform1f(u.t, (now - t0) / 1000);
     gl.uniform1f(u.reveal, reveal);
     gl.uniform1f(u.fogAdd, fogAdd);
