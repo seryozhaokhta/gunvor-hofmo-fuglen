@@ -182,6 +182,8 @@ export function createFog(canvas, image, { mode = 'fog', fit = 'cover', bg = [0.
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
   texture(gl, 0);
+  // источник — картинка, атлас кадров или видео; видео перезаливается в текстуру каждый кадр
+  const isVideo = typeof HTMLVideoElement !== 'undefined' && image instanceof HTMLVideoElement;
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
 
   // маска протирания: маленький холст, курсор рисует в нём мягкие пятна
@@ -196,9 +198,9 @@ export function createFog(canvas, image, { mode = 'fog', fit = 'cover', bg = [0.
   const u = Object.fromEntries(['res', 'imgRes', 't', 'reveal', 'fogAdd', 'drift', 'bg', 'mode', 'fitMode', 'grid', 'fa', 'fb', 'fmix', 'zoom', 'feather', 'center', 'wind', 'body', 'gust', 'drops'].map((n) => [n, U(n)]));
   gl.uniform1i(U('img'), 0);
   gl.uniform1i(U('mask'), 1);
-  gl.uniform2f(u.imgRes, (image.naturalWidth || image.width) / cols, (image.naturalHeight || image.height) / rows);
+  gl.uniform2f(u.imgRes, (image.videoWidth || image.naturalWidth || image.width) / cols, (image.videoHeight || image.naturalHeight || image.height) / rows);
   gl.uniform2f(u.grid, cols, rows);
-  gl.uniform1f(u.feather, count > 1 ? 0.16 : 0.04);
+  gl.uniform1f(u.feather, count > 1 || isVideo ? 0.12 : 0.04);
   gl.uniform3f(u.bg, bg[0], bg[1], bg[2]);
   gl.uniform1f(u.mode, mode === 'stipple' ? 1 : 0);
   gl.uniform1f(u.fitMode, fit === 'contain' ? 1 : 0);
@@ -238,6 +240,18 @@ export function createFog(canvas, image, { mode = 'fog', fit = 'cover', bg = [0.
       // тело птицы в кадре ≈ (0.3, 0.68); обратное к fit(): u = (st − center)·zoom/s + .5, s = (1, 1/ra)
       const ra = r.width / r.height;
       gl.uniform2f(u.body, (0.3 - cx) * z + 0.5, (0.68 - cy) * z * ra + 0.5);
+    } else if (isVideo) {
+      // плакат: видео заполняет весь экран (cover), крылья уходят за края;
+      // птица в вырезанном кадре — в центре, хвост ≈ (0.32, 0.72)
+      const ra = r.width / r.height, ia = image.videoWidth / image.videoHeight;
+      const wide = ra >= 1;
+      // на ПК — крупнее и выше слова; на телефоне кадр уже экрана, поэтому чуть отдаляем, чтобы птица читалась
+      const z = wide ? 1.18 : 0.8, cx = wide ? 0.52 : 0.5, cy = wide ? 0.6 : 0.56;
+      gl.uniform1f(u.fitMode, 0);
+      gl.uniform1f(u.zoom, z);
+      gl.uniform2f(u.center, cx, cy);
+      const sx = ra > ia ? 1 : ra / ia, sy = ra > ia ? ia / ra : 1;
+      gl.uniform2f(u.body, (0.32 - cx) * z / sx + 0.5, (0.72 - cy) * z / sy + 0.5);
     } else {
       gl.uniform1f(u.zoom, 1);
       gl.uniform2f(u.center, 0.5, 0.5);
@@ -259,13 +273,28 @@ export function createFog(canvas, image, { mode = 'fog', fit = 'cover', bg = [0.
       if (a === 2 && lastFrame !== 2) gustT = 0;
       lastFrame = a;
     }
+    if (isVideo) {
+      // слоумо: в покое ~0.4 скорости, курсор и прокрутка разгоняют до ~1.4
+      speed += (0.42 + push * 2 - speed) * 0.05;
+      push *= 0.94;
+      const rate = Math.round(Math.max(0.1, Math.min(1.6, speed)) * 50) / 50;
+      if (Math.abs(image.playbackRate - rate) > 0.01) image.playbackRate = rate;
+      if (image.readyState >= 2) {
+        gl.activeTexture(gl.TEXTURE0);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      }
+      // крылья пошли вниз (≈ 22% петли): порыв по туману
+      const ph = image.duration ? image.currentTime / image.duration : 0;
+      if (ph > 0.22 && lastFrame < 0.22) gustT = 0;
+      lastFrame = ph;
+    }
     drift[0] *= 0.9; drift[1] *= 0.9;
     gustT += dt;
     windV[0] = windV[0] * 0.95 + drift[0] * 0.02; windV[1] = windV[1] * 0.95 + drift[1] * 0.02;
     wind[0] = (wind[0] - windV[0]) * 0.995; wind[1] = (wind[1] - windV[1]) * 0.995;
     gl.uniform2f(u.wind, wind[0], wind[1]);
     gl.uniform1f(u.gust, gustT);
-    if (mode !== 'stipple' && count > 1) {
+    if (mode !== 'stipple' && (count > 1 || isVideo)) {
       nextDrop -= dt;
       for (let k = 0; k < 3; k++) {
         if (drops[k * 4 + 2] <= 0) continue;

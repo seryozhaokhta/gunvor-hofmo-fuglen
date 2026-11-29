@@ -15,6 +15,7 @@ const props = defineProps({
   scrollFog: { type: Boolean, default: false }, // при прокрутке картинка уходит в туман
   frames: { type: Array, default: () => [1, 1, 1] },   // атлас кадров: колонки, строки, число кадров
   eager: { type: Boolean, default: false },    // грузить сразу (обложка), а не когда долистали
+  video: { type: Boolean, default: false },    // src — зацикленное видео (mp4), а не картинка
 });
 
 const box = ref(null);
@@ -22,6 +23,8 @@ const canvas = ref(null);
 const live = ref(false);
 const flip = ref(-1);   // номер кадра в запасном режиме без WebGL
 const url = ref('');
+const vid = ref(null);
+const vidShow = ref(false); // видео без WebGL — показываем его само
 let fx = null, io = null, lazy = null, onScroll = null, onVis = null, timer = 0;
 
 function paper() {
@@ -34,11 +37,20 @@ function start() {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const small = props.srcSmall && matchMedia('(max-width: 760px)').matches;
   url.value = small ? props.srcSmall : props.src;
-  const img = new Image();
-  img.decoding = 'async';
-  img.src = url.value;
-  img.onload = async () => {
-    try { await img.decode(); } catch (e) { /* уже готово */ }
+  let img;
+  const ready = (fn) => {
+    if (props.video) {
+      img = vid.value;
+      if (reduced) img.pause(); else img.play().catch(() => {});
+      if (img.readyState >= 2) fn(); else img.addEventListener('loadeddata', fn, { once: true });
+    } else {
+      img = new Image();
+      img.decoding = 'async';
+      img.src = url.value;
+      img.onload = async () => { try { await img.decode(); } catch (e) { /* уже готово */ } fn(); };
+    }
+  };
+  ready(() => {
     if (!canvas.value) return;
     // ?nogl в адресе — проверить запасной режим без WebGL
     if (!location.search.includes('nogl')) {
@@ -48,6 +60,7 @@ function start() {
       } catch (e) { console.warn(e); fx = null; }
     }
     if (!fx) {
+      if (props.video) { vidShow.value = true; img.playbackRate = 0.5; return; }
       if (props.frames[2] > 1) {
         flip.value = 0;
         if (!reduced) timer = setInterval(() => { flip.value = (flip.value + 1) % props.frames[2]; }, 140);
@@ -58,6 +71,8 @@ function start() {
     io = new IntersectionObserver(([en]) => {
       fx.show(en.intersectionRatio > 0.3);
       if (en.isIntersecting) fx.play(); else fx.pause();
+      // видео за экраном не декодируем
+      if (props.video && !reduced) { if (en.isIntersecting) img.play().catch(() => {}); else img.pause(); }
     }, { threshold: [0, 0.3, 0.6] });
     io.observe(box.value);
     if (props.scrollFog) {
@@ -68,7 +83,7 @@ function start() {
     }
     onVis = () => { if (document.hidden) fx.pause(); };
     document.addEventListener('visibilitychange', onVis);
-  };
+  });
 }
 
 onMounted(() => {
@@ -95,7 +110,7 @@ onBeforeUnmount(() => {
 <template>
   <figure ref="box" class="fog">
     <!-- заглушка: первый кадр в 48 пикселей, размытый — птица видна с первой отрисовки -->
-    <div v-if="placeholder" class="sq ph" :class="{ hide: live || flip >= 0 }" :style="{ backgroundImage: `url(${placeholder})` }"></div>
+    <div v-if="placeholder" class="ph" :class="[video ? 'full' : 'sq', { hide: live || flip >= 0 || vidShow }]" :style="{ backgroundImage: `url(${placeholder})` }"></div>
     <!-- одиночная картинка без WebGL; у атласа такой нет — целиком он показал бы всю раскадровку -->
     <img v-if="frames[2] === 1" :src="src" :alt="alt" loading="lazy" decoding="async" :class="[fit, { hide: live }]" />
     <div v-if="flip >= 0" class="sq flip" :style="{
@@ -103,6 +118,10 @@ onBeforeUnmount(() => {
       backgroundSize: `${frames[0] * 100}% ${frames[1] * 100}%`,
       backgroundPosition: `${(flip % frames[0]) / (frames[0] - 1) * 100}% ${Math.floor(flip / frames[0]) / Math.max(1, frames[1] - 1) * 100}%`,
     }"></div>
+    <video v-if="video" ref="vid" class="vid" :class="{ show: vidShow }" muted loop playsinline autoplay preload="auto" aria-hidden="true" disablepictureinpicture>
+      <source v-if="srcSmall" :src="srcSmall" media="(max-width: 760px)" type="video/mp4" />
+      <source :src="src" type="video/mp4" />
+    </video>
     <canvas ref="canvas" aria-hidden="true" :class="{ show: live }"></canvas>
     <figcaption v-if="$slots.default"><slot /></figcaption>
   </figure>
@@ -125,8 +144,11 @@ canvas.show { opacity: 1; }
   background-size: cover;
 }
 @media (max-aspect-ratio: 1/1) { .sq { width: 160vw; } }
+.vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; mix-blend-mode: multiply; filter: blur(2px) contrast(1.05); transition: opacity .6s; pointer-events: none; }
+.vid.show { opacity: 1; }
 .ph { filter: blur(18px); opacity: .9; transition: opacity .8s; }
 .ph.hide { opacity: 0; }
+.ph.full { position: absolute; inset: 0; background-size: cover; background-position: center; mix-blend-mode: multiply; }
 .flip { filter: blur(3px) contrast(1.05); }
 figcaption {
   position: absolute; left: 0; top: calc(100% + .5rem);
