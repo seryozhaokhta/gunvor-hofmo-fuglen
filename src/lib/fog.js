@@ -246,7 +246,8 @@ export function createFog(canvas, image, { mode = 'fog', fit = 'cover', bg = [0.
       const ra = r.width / r.height, ia = image.videoWidth / image.videoHeight;
       const wide = ra >= 1;
       // на ПК — крупнее и выше слова; на телефоне кадр уже экрана, поэтому чуть отдаляем, чтобы птица читалась
-      const z = wide ? 1.18 : 0.8, cx = wide ? 0.52 : 0.5, cy = wide ? 0.6 : 0.56;
+      // центр масс птицы за весь взмах ≈ (0.41, 0.59) кадра — его и ставим в центр экрана
+      const z = wide ? 1.18 : 0.8, cx = 0.41, cy = 0.59;
       gl.uniform1f(u.fitMode, 0);
       gl.uniform1f(u.zoom, z);
       gl.uniform2f(u.center, cx, cy);
