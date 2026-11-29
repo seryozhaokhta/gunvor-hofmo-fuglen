@@ -11,6 +11,19 @@ import { prefix } from '../routes.js';
 const props = defineProps({ lang: { type: String, required: true } });
 const t = computed(() => ui[props.lang]);
 const pre = computed(() => prefix(props.lang));
+// ручной кернинг заглавного слова: просветы между контурами букв выровнены на глаз
+// (замерено по контурам; «т» отцентрована между «П» и «и», дыра «и–ц» закрыта)
+const KERN = {
+  'Птица': [-0.007, 0.007, -0.055, 0, 0],
+  'Fuglen': [-0.023, -0.009, -0.014, 0.024, -0.032, 0],
+};
+// ширина слова по контурам букв после кернинга, в кеглях: слово встаёт ровно во всю ширину сетки
+const WIDTH = { 'Птица': 2.468, 'Fuglen': 2.574 };
+const letters = computed(() => {
+  const w = t.value.cover;
+  const k = KERN[w] || [];
+  return [...w].map((c, i) => ({ c, k: k[i] || 0 }));
+});
 // в содержании рядом с названием — первая строка стихотворения
 const list = computed(() => poems.map((p) => ({ id: p.id, title: p[props.lang].title, first: p[props.lang].text.find((l) => l.trim()) })));
 
@@ -24,7 +37,7 @@ useHead({ title: '' });
       <p class="c-year meta">1990</p>
       <p class="c-pub meta">{{ t.sub }}</p>
       <a href="#dikt" class="c-down meta">{{ t.count }} ↓</a>
-      <h1 class="c-title">{{ t.cover }}</h1>
+      <h1 class="c-title" :aria-label="t.cover" :style="{ fontSize: `min(calc(100cqw / ${WIDTH[t.cover] || 2.6}), 60svh)` }"><span v-for="(ch, i) in letters" :key="i" aria-hidden="true" :style="{ marginRight: `${ch.k}em` }">{{ ch.c }}</span></h1>
     </div>
   </section>
 
@@ -59,6 +72,8 @@ useHead({ title: '' });
   column-gap: var(--gutter);
   padding: 0 var(--gutter) max(calc(var(--gutter) * .6), env(safe-area-inset-bottom));
   pointer-events: none;
+  /* ширина сетки без полосы прокрутки — для кегля заглавного слова */
+  container-type: inline-size;
   /* текст обложки читается и на бумаге, и на тёмном крыле */
   mix-blend-mode: difference;
   color: #fff;
@@ -70,8 +85,6 @@ useHead({ title: '' });
 .c-title {
   grid-column: 1 / -1; grid-row: 3;
   margin: 0 0 0 -.078em; /* левый край буквы — по линии сетки, как «1990» */
-  /* слово во всю ширину сетки (ширина «Fuglen» и «Птица» ≈ 2.67 кегля), но не выше 60% экрана */
-  font-size: min(calc((100vw - var(--gutter) * 2) / 2.72), 60svh);
   font-weight: 420;
   letter-spacing: -.07em;
   line-height: 1;
