@@ -29,6 +29,7 @@ uniform float feather;  // ширина растушёвки краёв карт
 uniform vec2 wind;     // смещение клубов ветром от курсора
 uniform vec2 body;     // где на экране тело птицы (uv)
 uniform float gust;    // время с начала взмаха вниз, с
+uniform vec4 drops[3]; // капли дождя: x, y головы (uv), сколько живёт, ширина
 
 float rnd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float vnoise(vec2 p) {
@@ -76,9 +77,32 @@ void main() {
   float dB = length(fromBody);
   float ring = exp(-pow((dB - gust * .55) * 5., 2.)) * exp(-gust * 1.6);
   q -= normalize(fromBody + 1e-4) * ring * .35;
-  // клубы как в варианте, который понравился: шум течёт по самому себе и медленно закручивается
-  vec2 flow = vec2(fbm(q + vec2(t * .05, -t * .03)), fbm(q + vec2(5.2, 1.3) - t * .04));
-  float cloud = smoothstep(.25, .85, fbm(q + flow * 1.6 + vec2(0., t * .02))) * (1. - ring * .7);
+  // дыхание («puster for deg»): туман вдыхает и выдыхает раз в ~6 с —
+  // на вдохе сжимается к птице и густеет, на выдохе расползается и редеет
+  float breath = .5 + .5 * sin(t * 1.047);
+  vec2 bq = body * asp * 2.2;
+  q = bq + (q - bq) * (1. + .07 * breath);
+  // течения («Strømmene driver ham»): туман вытянут в полосы, полосы идут с разной скоростью,
+  // местами навстречу — как вода под стеклом
+  float lane = sin(uv.y * 6.5 + 2. * fbm(vec2(uv.y * 2.5, t * .03)));
+  vec2 cq = vec2(q.x * .55 - t * (.04 + .06 * lane), q.y * 1.6);
+  vec2 flow = vec2(fbm(cq + vec2(t * .05, -t * .03)), fbm(q + vec2(5.2, 1.3) - t * .04));
+  float cloud = smoothstep(.25, .85, fbm(mix(q, cq, .6) + flow * 1.6 + vec2(0., t * .02)));
+  cloud *= (1. - ring * .7) * mix(.7, 1.25, breath);
+  // дождь («Det har regnet»): капля стекает по стеклу и оставляет чистую дорожку,
+  // в ней птица видна резко; дорожка медленно запотевает обратно
+  float rain = 0.;
+  for (int k = 0; k < 3; k++) {
+    vec4 d = drops[k];
+    if (d.z <= 0.) continue;
+    float x = d.x + .006 * sin(uv.y * 23. + d.x * 40.) + .003 * sin(uv.y * 71.);
+    float dx = abs(uv.x - x) * asp.x;
+    float above = d.y - uv.y;                       // насколько точка выше головы капли
+    float trail = smoothstep(d.w, d.w * .3, dx) * step(0., above) * exp(-above * 1.1) * exp(-d.z * .12);
+    float head = smoothstep(d.w * 1.6, 0., length(vec2(dx, (uv.y - d.y) * .8)));
+    rain = max(rain, max(trail, head));
+  }
+  cloud *= 1. - rain;
   float g = hash(uv * res + grainT) - .5;
 
   if (mode < .5) {
@@ -97,12 +121,12 @@ void main() {
     }
     float v = acc / wsum;
     // молочная пелена стекла поверх
-    float milk = (1. - clear) * .45 + fogAdd * .5 + cloud * .14 * (1. - m);
+    float milk = (1. - clear) * .45 + fogAdd * .5 + cloud * .14 * (1. - m) + breath * .04 * (1. - rain);
     v = mix(v, .93, milk);
     // места, где птица прижата к стеклу: самые тёмные перья проступают резко,
     // в полном разрешении, без тумана; клубы шума медленно гуляют и прячут часть из них
     float sharp = lum(st);
-    float contact = smoothstep(.28, .58, 1. - sharp) * (1. - cloud * .6) * reveal;
+    float contact = max(smoothstep(.28, .58, 1. - sharp) * (1. - cloud * .6), rain * .95) * reveal;
     v = mix(v, sharp, contact);
     v += g * (.07 + cloud * .16) * (1. - contact * .6);
     gl_FragColor = vec4(bg * v, 1.);
@@ -169,7 +193,7 @@ export function createFog(canvas, image, { mode = 'fog', fit = 'cover', bg = [0.
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mc);
 
   const U = (n) => gl.getUniformLocation(prog, n);
-  const u = Object.fromEntries(['res', 'imgRes', 't', 'reveal', 'fogAdd', 'drift', 'bg', 'mode', 'fitMode', 'grid', 'fa', 'fb', 'fmix', 'zoom', 'feather', 'center', 'wind', 'body', 'gust'].map((n) => [n, U(n)]));
+  const u = Object.fromEntries(['res', 'imgRes', 't', 'reveal', 'fogAdd', 'drift', 'bg', 'mode', 'fitMode', 'grid', 'fa', 'fb', 'fmix', 'zoom', 'feather', 'center', 'wind', 'body', 'gust', 'drops'].map((n) => [n, U(n)]));
   gl.uniform1i(U('img'), 0);
   gl.uniform1i(U('mask'), 1);
   gl.uniform2f(u.imgRes, (image.naturalWidth || image.width) / cols, (image.naturalHeight || image.height) / rows);
@@ -190,6 +214,10 @@ export function createFog(canvas, image, { mode = 'fog', fit = 'cover', bg = [0.
   // ветер: курсор сдувает клубы, они медленно оседают обратно; порыв — от каждого взмаха вниз
   const wind = [0, 0], windV = [0, 0];
   let gustT = 9, lastFrame = -1;
+  // капли: до трёх сразу, новая — раз в 3–7 секунд
+  const drops = new Float32Array(12);
+  let nextDrop = 1.5;
+  const dropV = [0, 0, 0];
 
   function size() {
     const r = canvas.getBoundingClientRect();
@@ -237,6 +265,27 @@ export function createFog(canvas, image, { mode = 'fog', fit = 'cover', bg = [0.
     wind[0] = (wind[0] - windV[0]) * 0.995; wind[1] = (wind[1] - windV[1]) * 0.995;
     gl.uniform2f(u.wind, wind[0], wind[1]);
     gl.uniform1f(u.gust, gustT);
+    if (mode !== 'stipple' && count > 1) {
+      nextDrop -= dt;
+      for (let k = 0; k < 3; k++) {
+        if (drops[k * 4 + 2] <= 0) continue;
+        drops[k * 4 + 2] += dt;
+        // капля то задерживается, то срывается — как настоящая
+        dropV[k] += (Math.random() < 0.02 ? 0.25 : -0.02) * dt * 10;
+        dropV[k] = Math.max(0.03, Math.min(0.35, dropV[k]));
+        drops[k * 4 + 1] += dropV[k] * dt;
+        if (drops[k * 4 + 2] > 22) drops[k * 4 + 2] = 0;
+      }
+      if (nextDrop <= 0) {
+        nextDrop = 3 + Math.random() * 4;
+        const k = [0, 1, 2].find((i) => drops[i * 4 + 2] <= 0);
+        if (k !== undefined) {
+          drops.set([0.08 + Math.random() * 0.84, -0.05 + Math.random() * 0.3, 0.001, 0.009 + Math.random() * 0.008], k * 4);
+          dropV[k] = 0.06 + Math.random() * 0.08;
+        }
+      }
+      gl.uniform4fv(u.drops, drops);
+    }
     // стекло запотевает обратно
     mx.globalCompositeOperation = 'source-over';
     mx.fillStyle = 'rgba(0,0,0,0.012)';
@@ -300,6 +349,7 @@ export function createFog(canvas, image, { mode = 'fog', fit = 'cover', bg = [0.
   const api = {
     // для отладки: кадр в произвольный момент, когда вкладка скрыта и rAF стоит
     debugFrame(r, ms) { reveal = r; revealTarget = r; render(t0 + ms); },
+    debugDrop(x, y, age) { drops.set([x, y, age, 0.009], 0); dropV[0] = 0.0001; nextDrop = 99; },
     show(v) { revealTarget = reduced ? 1 : v ? 1 : 0; },
     fog(v) { fogAdd = Math.max(0, Math.min(1, v)); },
     flap(px) { push = Math.min(0.5, push + Math.abs(px) * 0.0015); },
