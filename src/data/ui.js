@@ -15,6 +15,7 @@ export const ui = {
     notFound: 'Такой страницы нет',
     home: 'На обложку',
     siteTitle: 'Гунвор Хофму — «Птица»',
+    description: 'Гунвор Хофму, «Птица» (Fuglen, 1990). Стихи норвежской поэтессы в переводе на русский, с норвежским оригиналом.',
   },
   no: {
     htmlLang: 'nb',
@@ -32,5 +33,6 @@ export const ui = {
     notFound: 'Siden finnes ikke',
     home: 'Til forsiden',
     siteTitle: 'Gunvor Hofmo — Fuglen',
+    description: 'Gunvor Hofmo, Fuglen (1990). Dikt med russisk oversettelse.',
   },
 };

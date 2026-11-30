@@ -23,7 +23,15 @@ const stanzas = computed(() => {
   return out.filter((s) => s.length);
 });
 
-useHead({ title: computed(() => poem.value?.title || '') });
+useHead({
+  title: computed(() => poem.value?.title || ''),
+  // в превью ссылки — первые строки стихотворения
+  meta: [
+    { name: 'description', content: computed(() => (poem.value?.text || []).filter((l) => l.trim()).slice(0, 3).join(' / ')) },
+    { property: 'og:title', content: computed(() => poem.value?.title || '') },
+    { property: 'og:description', content: computed(() => (poem.value?.text || []).filter((l) => l.trim()).slice(0, 3).join(' / ')) },
+  ],
+});
 </script>
 
 <template>

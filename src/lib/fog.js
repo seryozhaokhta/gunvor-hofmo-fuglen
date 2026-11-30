@@ -393,6 +393,18 @@ export function createFog(canvas, image, { mode = 'fog', fit = 'cover', bg = [0.
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     },
   };
-  if (import.meta.env?.DEV) canvas._fog = api;
+  // ?capture — запись кадров для поста: кадр в заданный момент, видео ставится на нужное время
+  if (import.meta.env?.DEV || (typeof location !== 'undefined' && location.search.includes('capture'))) {
+    canvas._fog = api;
+    api.captureFrame = async (ms, videoTime) => {
+      running = false; cancelAnimationFrame(raf);
+      reveal = revealTarget = 1;
+      if (isVideo) {
+        image.pause();
+        await new Promise((res) => { image.addEventListener('seeked', res, { once: true }); image.currentTime = videoTime; });
+      }
+      render(t0 + ms);
+    };
+  }
   return api;
 }
